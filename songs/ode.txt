@@ -1,0 +1,4 @@
+# "Ode to Joy" theme, Ludwig van Beethoven (1824, public domain), with a simple bass line.
+tempo=132
+E4+C3 E4 F4 G4   G4+G2 F4 E4 D4   C4+C3 C4 D4 E4   E4+G2:1.5 D4:0.5 D4:2
+E4+C3 E4 F4 G4   G4+G2 F4 E4 D4   C4+C3 C4 D4 E4   D4+G2:1.5 C4:0.5 C4+C3:2

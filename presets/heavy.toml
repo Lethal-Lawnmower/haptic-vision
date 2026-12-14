@@ -1,0 +1,13 @@
+# Heavy revolver and minigun. Run: ./haptic-vision triggers --config presets/heavy.toml --only gun machine_gun
+
+[gun]
+wall_start = 4
+wall_end = 8
+stiffness = 8
+kick = 1.0
+
+[machine_gun]
+start_zone = 3
+hammer = 8
+shots_a_second = 25
+kick = 0.6

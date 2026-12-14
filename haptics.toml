@@ -1,0 +1,44 @@
+# Settings for the DualSense. Change a number, save, then run: ./haptic-vision triggers
+# or, for the beacon search at the bottom: ./haptic-vision finder
+# Lines starting with # are notes. Delete a line to go back to its normal value.
+#
+# The trigger's pull is split into ten zones: 0 is let go, 9 is all the way in.
+# Stiffness and hammer go from 1 (light) to 8 (the strongest the controller can do).
+# Kick, snap and swish are how strong the feeling in your hands is, from 0 (off) to 1 (full).
+
+[general]
+shots = 5            # shots with each weapon before moving on, 1 to 50
+wait_seconds = 90    # how long to wait for those shots, 5 to 600
+
+[bow]
+stiffness = 8        # how hard it pulls back at full draw, 1 to 8
+start_zone = 1       # where the pull starts to resist, 0 to 7
+draw_percent = 75    # how far you must pull before letting go fires, 40 to 95
+snap = 1.0           # the string when you let go, 0 to 1
+swish = 1.0          # the arrow flying off, 0 to 1
+
+[gun]
+wall_start = 3       # where the wall begins, 2 to 7
+wall_end = 6         # where it gives way; above wall_start, up to 8
+stiffness = 8        # how hard the wall is, 1 to 8
+kick = 1.0           # the bang, 0 to 1
+
+[machine_gun]
+start_zone = 3       # where it starts firing, 1 to 8
+hammer = 8           # how hard it hits your finger, 1 to 8
+shots_a_second = 11  # how fast it fires, 2 to 30
+kick = 1.0           # the bang of each shot, 0 to 1
+
+[finder]
+beacons = 5            # how many to find, 1 to 50
+width_degrees = 8      # how wide each one is; smaller is harder, 2 to 40
+spread_degrees = 60    # how far to either side they can hide, 25 to 170
+slowest_pulses = 2.0   # pulses a second when you are far away, 0.5 to 10
+fastest_pulses = 12.0  # pulses a second just before you reach it, 2 to 20
+strength = 1.0         # how strong the pulses are, 0.1 to 1
+wait_seconds = 90      # how long it waits for each one, 5 to 600
+
+[bejeweled]            # run ./haptic-vision bejeweled, then play Bejeweled 3
+cursor = 0.6           # the gem under the cursor, selecting and wrong swaps, 0 to 1
+explosion = 1.0        # matches, special gems and chains, 0 to 1
+stacking = 0.8         # gems landing, 0 to 1

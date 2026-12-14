@@ -1,0 +1,83 @@
+# Haptics ideas for accessibility
+
+Brainstormed 2026-12-13 at the user's request, then all built the same day ("build them
+all"). Only 42 has been felt by a person so far: simulated players show that they run and, for
+the ones with a goal, that they can be finished. Numbers are for picking by voice. The
+user's own idea is 1.
+
+Try one with `./haptic-vision idea 1` (a number or a name); `./haptic-vision ideas` lists them. Number 41
+is 1, 3 and 7 together. The options button stops any of them. Every idea can be adjusted in
+[`ideas.toml`](../ideas.toml). Code is in `haptic_vision/ideas/`, one file per group below.
+
+Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --file film.mp4`,
+`conduct --song "Vs. Cynthia" --transpose 12`.
+
+## Lock-on and aiming
+1. Click into place: a crisp click in the hands and headset on reaching a target, a softer reversed one on leaving it. (User's idea.)
+2. Safe dial: light ticks every few degrees as you turn, with a heavy clunk at the target.
+3. Magnet: a hum that tightens and rises as you close in, then goes silent when dead centre.
+4. Tuning fork: two tones that beat against each other; the wobble slows as you near and stops on target.
+5. Lock strength: the trigger wall gets crisper the more central the aim, so the finger feels accuracy.
+6. Up and down: high taps for above, low thuds for below, with left and right as now.
+7. Moving target: the pulse leans toward where the target is heading, so you can lead it.
+8. Target identity: each kind of target has its own heartbeat (light and fast, slow and heavy).
+9. Target switching: flick the controller to jump to the next target; the new one knocks from its side.
+
+## Finding the way
+10. Haptic cane: sweep the controller; the trigger stops where a wall is, and each surface has its own tap.
+11. Rail: no feeling while on the path; the edge you drift over turns to gravel on that side.
+12. Doorway: wall texture on one side that drops out at an opening, with a breath of wind through it.
+13. Compass: a small tick each time you face north, larger for the goal.
+14. Sonar: press to send a swoosh out; echoes come back sooner from nearer things, on their own side.
+15. Breadcrumbs: faint footprints in the hands when you cross ground you have walked before.
+16. Cliff edge: the trigger goes loose and the ground falls silent in the hand nearest the drop.
+17. Slope: step rhythm leans heavier in the low hand, and triggers stiffen uphill.
+
+## Danger and combat
+18. Train rule: an enemy approaches, passes and fades exactly as the passing train did.
+19. Attack wind-up: the spring squeeze warns of a blow; the snap is the moment to dodge.
+20. Parry window: the trigger wall appears only while a parry would work.
+21. Behind you: a low rumble at the back edge of both hands, turning to the side you should spin toward.
+22. Health heartbeat: faster and weaker as health drops, silent when safe.
+23. Ammunition by feel: each shot's kick gets lighter, then a dry click when empty.
+24. Crowd count: one tap per enemy in view, left to right, on request.
+
+## Menus, text and information
+25. List position: a detent per item, a wall at the top and bottom of the list.
+26. Item types: button, slider and checkbox each have a distinct tap.
+27. Slider on the trigger: pull to set volume, with notches every ten percent.
+28. Braille or Morse taps: short codes for a word or number when speech is busy.
+29. Voice you can feel: speech rhythm in the hands, so you know who is talking and how.
+30. Map in the hands: tilt the controller over a map; rooms, doors and goals pass beneath like textures.
+
+## Wild
+31. Sculpture: trace the outline of an object by turning the controller; edges click, faces hum.
+32. Fishing rod: gyro to cast, trigger as the line, the fish pulls left or right.
+33. Lockpicking: turn slowly, feel each pin set, with trigger tension.
+34. Water: tilt to feel it slosh between the hands.
+35. Marble maze: a ball rolls as you tilt, and walls knock on the side they are.
+36. Conducting: wave the controller to play the landmark songs, faster or slower.
+37. Theremin: turning sets the pitch, the trigger sets the strength.
+38. Painting colour as texture: red is hot and fast, blue slow and smooth.
+39. Emotional weather: wind, rain or sunshine for the mood of a scene.
+40. Feel a film: footsteps, doors and engines from a soundtrack, sorted to the right hands.
+
+## Added later
+42. Gems (asked for 2026-12-13: "things stacking / falling, like Bejeweled"): match three and they explode into shards; the gems above fall and stack, higher notes for higher in the stack, each on its column's side. Chains climb in pitch.
+    - `./haptic-vision scene gems` plays it by itself: the pour-in, then six matches (user: "pretty awesome").
+    - Under the cursor: ruby one deep thud, topaz two knocks, emerald one long ring, sapphire three ticks, diamond one sharp tick, pearl low then high (only with `kinds = 6`).
+
+## Rules that keep it usable
+- One question per channel: side is where, speed is how far, trigger is yes or no.
+- Silence is a signal. Reward being right with quiet, not more buzzing.
+- Never more than two things at once; danger always wins.
+- Every cue must be nameable without a label, and adjustable or removable in the settings.
+- Haptics support speech; they do not replace it.
+
+## Simplifications in this first version
+- These are small practice rooms, not connected to any game.
+- 13 Compass: north is a made-up direction; the DualSense has no magnetic compass.
+- 29 Voices: the three speakers are made up from rhythm and pitch, with no words.
+- 40 Film: it tells sudden from steady and low from high, not a door from a gunshot.
+- 10 Cane: distance is how far the trigger moves before it stops, in five steps.
+- The trigger can only push back on the finger, so 16 can make it loose but not pull it down.

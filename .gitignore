@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Never publish: game music, network logs, and private project notes.
+midi/
+*.mid
+*.MID
+*.midi
+logs/
+private/
+IDEA.md
+docs/landmarks.md
+tools/remote_play_monitor.py
+*.zip

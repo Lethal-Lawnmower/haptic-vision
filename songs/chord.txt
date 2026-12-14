@@ -1,0 +1,4 @@
+# Four-voice test: builds a C major chord one note at a time, then all four voices together.
+tempo=90
+C4:1 E4:1 G4:1 C5:1 R:0.5
+C4+E4+G4+C5:3

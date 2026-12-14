@@ -1,0 +1,223 @@
+# Settings for the numbered ideas. Change a number, save, then run for example: ./haptic-vision idea 1
+# Lines starting with # are notes. Delete a line to go back to its normal value.
+
+[general]
+haptics = 1.0  # strength of everything in your hands, 0.1 to 1
+sound = 0.5  # loudness in the headset; 0 is off, 0 to 1
+wait_seconds = 180  # each idea stops by itself after this long, 10 to 3600
+
+[click]
+# Idea 1. A crisp click on reaching the target and a softer one on leaving it.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+
+[safe-dial]
+# Idea 2. Light ticks as you turn, closer together near the target, and a heavy clunk at it.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+tick_degrees = 6.0  # turn between ticks when far away, 1 to 30
+
+[magnet]
+# Idea 3. A hum that rises and tightens as you close in, then goes silent when you are there.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+
+[tuning-fork]
+# Idea 4. A tone that wobbles faster the further off you are and holds steady on target.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+
+[lock-strength]
+# Idea 5. The trigger's wall gets crisper the more central your aim is.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+
+[up-down]
+# Idea 6. Sides as before, plus high taps when the target is above and low thuds when below.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+
+[moving]
+# Idea 7. The target walks about. After each pulse, a small echo shows which way it is going.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 12.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+target_speed = 9.0  # degrees a second the target moves, 1 to 60
+
+[identity]
+# Idea 8. Three kinds of target, each with its own heartbeat: scout, guard and brute.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+
+[switching]
+# Idea 9. Several targets at once. Flick the controller to choose the next one on that side.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 8.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+flick_speed = 220.0  # degrees a second that counts as a flick, 80 to 600
+
+[cane]
+# Idea 10. Sweep the controller like a cane. The trigger stops at walls, sooner for nearer ones.
+opening_degrees = 25.0  # how wide the opening is, 10 to 90
+tap_degrees = 7.0  # sweep between taps, 2 to 30
+
+[rail]
+# Idea 11. Nothing while you are on the path; gravel in the hand on the side you drift off.
+walking_speed = 1.4  # metres a second with the stick fully forward, 0.3 to 5
+step_metres = 0.75  # length of one step, 0.3 to 2
+path_width = 1.2  # metres, 0.4 to 5
+path_length = 25.0  # metres, 5 to 200
+
+[doorway]
+# Idea 12. A wall you feel on one side that falls away at an opening, with a breath of air.
+walking_speed = 1.4  # metres a second with the stick fully forward, 0.3 to 5
+step_metres = 0.75  # length of one step, 0.3 to 2
+opening_metres = 1.6  # width of the opening, 0.8 to 6
+wall_strength = 0.45  # how strongly the wall is felt, 0.1 to 1
+
+[compass]
+# Idea 13. A light tick each time you face north, and a strong one when you face the goal.
+goal_width = 14.0  # degrees either side that count as facing the goal, in total, 4 to 60
+
+[sonar]
+# Idea 14. Send out a swoosh; echoes come back sooner from nearer things, on their own side.
+things = 3  # how many things are around you, 1 to 8
+seconds_per_metre = 0.12  # how slowly echoes return, 0.03 to 0.5
+
+[breadcrumbs]
+# Idea 15. Ground you have already walked gives a faint second footprint under each step.
+walking_speed = 1.4  # metres a second with the stick fully forward, 0.3 to 5
+step_metres = 0.75  # length of one step, 0.3 to 2
+cell_metres = 1.0  # how close counts as the same place, 0.5 to 4
+
+[cliff]
+# Idea 16. Near a drop, the ground goes silent in that hand and the trigger goes loose.
+walking_speed = 1.4  # metres a second with the stick fully forward, 0.3 to 5
+step_metres = 0.75  # length of one step, 0.3 to 2
+warning_metres = 1.2  # how far from the edge the warning begins, 0.3 to 4
+
+[slopes]
+# Idea 17. Steps land harder in the hand on the low side, and the triggers stiffen uphill.
+walking_speed = 1.4  # metres a second with the stick fully forward, 0.3 to 5
+step_metres = 0.75  # length of one step, 0.3 to 2
+hill_metres = 8.0  # distance to the top, 2 to 30
+
+[passing]
+# Idea 18. Enemies come near, pass and fade on their own side: a runner, a brute, and one that stops beside you.
+seconds = 5.0  # how long each one takes to go by, 2 to 15
+
+[dodge]
+# Idea 19. A spring squeezes on the side the blow comes from. The snap is the moment to dodge.
+rounds = 6  # how many attacks, 1 to 50
+window_seconds = 0.45  # how long you have to react, 0.1 to 2
+flick_speed = 130.0  # degrees a second that counts as a dodge, 40 to 500
+
+[parry]
+# Idea 20. The trigger's wall appears only while a parry would work. Push through it in time.
+rounds = 6  # how many attacks, 1 to 50
+window_seconds = 0.45  # how long you have to react, 0.1 to 2
+
+[behind]
+# Idea 21. A low rumble when something is behind you, in the hand you should turn toward.
+rounds = 5  # how many times, 1 to 50
+facing_degrees = 20.0  # how close counts as facing it, 5 to 90
+
+[health]
+# Idea 22. Silent while healthy; a heartbeat that gets faster and weaker as health drops.
+silent_above = 70  # percent of health above which there is no heartbeat, 10 to 100
+percent_a_second = 25.0  # how fast the triggers change it, 5 to 100
+
+[ammo]
+# Idea 23. Each shot kicks a little less, then a dry click and a loose trigger when empty.
+rounds = 10  # shots in a magazine, 2 to 40
+last_kick = 0.3  # strength of the last shot, 0.05 to 1
+
+[crowd]
+# Idea 24. One tap for each enemy in view, from left to right; heavier taps are nearer.
+most = 6  # largest crowd, 2 to 12
+rounds = 4  # how many crowds, 1 to 20
+tap_gap = 0.24  # seconds between taps, 0.12 to 0.8
+
+[list]
+# Idea 25. A notch for each item, pitched by its place in the list, and a wall at both ends.
+items = 8  # items in the list, 2 to 50
+
+[message]
+# Idea 28. Short words in Braille (three rows, left and right dots) or Morse.
+style = 2  # 1 for Morse, 2 for Braille, 1 to 2
+speed = 1.0  # higher is faster, 0.3 to 4
+
+[map]
+# Idea 30. Tilt to glide over a small map. Rooms have their own texture, walls knock, doors breathe.
+tilt_degrees = 25.0  # tilt that moves at full speed, 8 to 60
+rooms_a_second = 0.9  # full speed, 0.2 to 4
+
+[sculpture]
+# Idea 31. An invisible shape in front of you: its edges click and its inside hums.
+rounds = 3  # how many shapes, 1 to 20
+size_degrees = 18.0  # from the middle to the edge, 8 to 45
+
+[fishing]
+# Idea 32. Cast with a flick, feel the nibble, hook it, then fight a fish that pulls from side to side.
+cast_speed = 120.0  # degrees a second that counts as a cast, 40 to 400
+fish_strength = 0.5  # how hard it fights, 0.1 to 1
+
+[lockpick]
+# Idea 33. Turn slowly until a pin binds, then press it home with the trigger. A wrong press drops a pin.
+pins = 4  # pins in the lock, 1 to 10
+pin_degrees = 6.0  # how wide each pin is, 2 to 20
+
+[water]
+# Idea 34. Water that sloshes between your hands as you tilt, and laps against the sides.
+swing_hz = 0.8  # how quickly it swings back, 0.3 to 2
+damping = 0.12  # how soon it settles, 0.02 to 0.8
+
+[marble]
+# Idea 35. A ball rolls as you tilt. Walls knock on the side they are; ahead is high, behind is low.
+size = 4  # rows and columns, 2 to 8
+slope = 1.0  # how strongly tilting pulls the ball, 0.3 to 3
+
+[conduct]
+# Idea 36. Beat time with the controller; the song follows your hand, faster or slower.
+beats_a_minute = 100.0  # the beat that plays the song at its normal speed, 40 to 220
+
+[theremin]
+# Idea 37. Turn for pitch, pull the trigger for strength, lean to move it between your hands.
+degrees_an_octave = 40.0  # turn needed to go up one octave, 10 to 120
+in_tune = 1  # 1 slides to the nearest note of a scale, 0 is free, 0 to 1
+
+[colours]
+# Idea 38. Six colours as textures, from hot and fast red to slow, smooth blue.
+seconds = 2.5  # how long each colour lasts, 1 to 10
+
+[mood]
+# Idea 39. Moods as weather: calm, joy, sadness, fear, then anger.
+seconds = 5.0  # how long each mood lasts, 2 to 20
+
+[film]
+# Idea 40. Turns a soundtrack into touch: sudden sounds hit, steady low sounds rumble, each on its side.
+seconds = 60.0  # how much of the file to use, 5 to 600
+
+[lock-on]
+# Idea 41. Ideas 1, 3 and 7 together: a moving target, a tightening hum, a click into silence.
+targets = 5  # how many targets, 1 to 50
+width_degrees = 12.0  # how wide each target is; smaller is harder, 2 to 40
+spread_degrees = 60.0  # how far to either side they can be, 25 to 170
+target_speed = 9.0  # degrees a second the target moves, 1 to 60
+
+[gems]
+# Idea 42. Match three gems: they explode into shards, and the ones above fall and stack up.
+columns = 6  # columns, spread from the left hand to the right, 4 to 8
+rows = 6  # rows, 4 to 8
+kinds = 5  # different gems; fewer is easier and makes longer chains, 4 to 6
+moves = 12  # matches before the game ends, 1 to 200
+fall_seconds = 0.16  # time to fall one row; longer falls speed up, 0.05 to 0.6
+explosion = 1.0  # strength of the explosions, 0.1 to 1
+stacking = 0.8  # strength of gems landing, 0.1 to 1
