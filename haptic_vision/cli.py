@@ -3,9 +3,10 @@
 import argparse
 import signal
 import sys
+import time
 from pathlib import Path
 
-from . import band, cleanup, dualsense, feel, music, player, protocol, sound, textures, headset, instruments, scenes, trigger_demo, settings, finder, ideas, bejeweled
+from . import band, cleanup, dualsense, feel, music, player, protocol, sound, textures, headset, instruments, scenes, trigger_demo, settings, finder, ideas, bejeweled, motors, steam_controller
 from .ideas import runner
 from .controller import Controller, ControllerError, find_device, processes_holding
 
@@ -20,14 +21,14 @@ def amplitude_from_volume(volume: float) -> int:
     return round(volume * protocol.AMPLITUDE_HARD_LIMIT)
 
 
-def use_dualsense(args) -> bool:
-    """Decide which controller to play on, from --controller or from what is plugged in."""
+def use_detailed(args) -> bool:
+    """Whether to play real sound (DualSense, Steam Controller) and not four tones (Switch 2)."""
     if args.controller != "auto":
-        return args.controller == "dualsense"
-    has_dualsense = dualsense.find_sink() is not None
-    if has_dualsense and find_device() is not None:
-        raise ControllerError("Both controllers are connected. Add --controller switch2 or --controller dualsense.")
-    return has_dualsense
+        return args.controller != "switch2"
+    found = motors.find()
+    if found and find_device() is not None:
+        raise ControllerError(f"Two controllers are connected. Add --controller switch2 or --controller {found}.")
+    return found is not None
 
 
 def tone_note(code: int, start: float, seconds: float) -> music.Note:
@@ -38,6 +39,8 @@ def tone_note(code: int, start: float, seconds: float) -> music.Note:
 def command_info(args) -> None:
     if dualsense.find_sink() is not None:
         print("PS5 DualSense controller found on USB. Ready to play.")
+    if steam_controller.find_path() is not None:
+        print("Steam Controller (2026) found on USB. Support is untested: run ./haptic-vision steam-test first.")
     device = find_device()
     if device is None:
         print("No Switch 2 Pro Controller found on USB.")
@@ -65,8 +68,8 @@ def command_tone(args) -> None:
         f"Tone: frequency code {code} (about {protocol.code_to_hz(code):.0f} Hz if the pitch formula is right), "
         f"{'both sides' if args.side == 'both' else args.side + ' side'}, band {args.band}, {args.seconds:g} seconds."
     )
-    if use_dualsense(args):
-        dualsense.play([tone_note(code, 0, args.seconds)], player.Settings(volume=args.volume), args.side)
+    if use_detailed(args):
+        motors.play([tone_note(code, 0, args.seconds)], player.Settings(volume=args.volume), args.side)
         print("Done.")
         return
     with Controller(args.verbose) as controller:
@@ -79,10 +82,10 @@ def command_sweep(args) -> None:
     codes = list(range(args.start, args.end + (1 if step > 0 else -1), step))
     amplitude = amplitude_from_volume(args.volume)
     print(f"Sweep: {len(codes)} tones of {args.dwell:g} seconds each, with a short pause between them.")
-    if use_dualsense(args):
+    if use_detailed(args):
         for code in codes:
             print(f"About {protocol.code_to_hz(code):.0f} Hz.", flush=True)
-            dualsense.play([tone_note(code, 0, args.dwell)], player.Settings(volume=args.volume))
+            motors.play([tone_note(code, 0, args.dwell)], player.Settings(volume=args.volume))
         print("Done.")
         return
     with Controller(args.verbose) as controller:
@@ -132,7 +135,7 @@ def command_find(args) -> None:
 
 def play_sound(path: Path, args) -> None:
     amplitude_from_volume(args.volume)  # validates the range
-    on_dualsense = use_dualsense(args)
+    on_dualsense = use_detailed(args)
     if args.feel and on_dualsense:
         lowest = args.transpose - 24
         versions = [
@@ -142,14 +145,14 @@ def play_sound(path: Path, args) -> None:
         signal = feel.arrange_sound(versions, 1.0)
     else:
         signal = sound.load(path, args.seconds, args.transpose, args.keep_speed, args.boost)
-    manner = "the real sound, on the DualSense" if on_dualsense else "imitated with four tones, on the Switch 2 controller"
+    manner = "the real sound" if on_dualsense else "imitated with four tones, on the Switch 2 controller"
     print(f"{path.name}: {len(signal) / sound.SAMPLE_RATE:.1f} seconds, {manner}.")
     if args.dry_run:
         print("Dry run: nothing sent to the controller.")
         return
     print("Playing. Press Control+C to stop.", flush=True)
     if on_dualsense:
-        dualsense.play_signal(signal * args.volume)
+        motors.play_signal(signal * args.volume)
     else:
         settings = player.Settings(volume=args.volume, min_hz=args.min_hz, max_hz=args.max_hz)
         frames = sound.to_tone_frames(signal, settings)
@@ -176,17 +179,16 @@ def play_band(path: Path, args) -> None:
     if args.dry_run:
         print("Dry run: nothing sent to the controller.")
         return
-    if dualsense.find_sink() is None:
-        raise ControllerError("No PS5 DualSense controller found. Plug it in with a USB-C cable and try again.")
+    motors.require()
     print("Playing. Press Control+C to stop.", flush=True)
     with headset.playing(heard):
-        dualsense.play_signal(haptics)
+        motors.play_signal(haptics)
     print("Done.")
 
 
 def command_play(args) -> None:
     if args.max_hz is None:
-        args.max_hz = 2700.0 if args.controller != "switch2" and dualsense.find_sink() is not None else 1300.0
+        args.max_hz = 2700.0 if args.controller != "switch2" and motors.find() is not None else 1300.0
     path = find_song(args.song)
     if args.band:
         play_band(path, args)
@@ -211,8 +213,8 @@ def command_play(args) -> None:
         volume=args.volume, layout=args.layout, transpose=args.transpose, min_hz=args.min_hz, max_hz=args.max_hz
     )
     amplitude_from_volume(args.volume)  # validates the range
-    if use_dualsense(args):
-        print(f"{path.name}: {len(notes)} notes, {max(note.end for note in notes):.1f} seconds, on the DualSense.")
+    if use_detailed(args):
+        print(f"{path.name}: {len(notes)} notes, {max(note.end for note in notes):.1f} seconds, with detailed haptics.")
         if args.dry_run:
             print("Dry run: nothing sent to the controller.")
             return
@@ -227,7 +229,7 @@ def command_play(args) -> None:
             signal = dualsense.synthesise(music.add_octave_below(notes) if args.deep else notes, settings)
         if args.boost > 1 and not (args.feel or args.split):
             signal = sound.even_out(signal, args.boost / max(args.volume, 0.01)) * args.volume
-        dualsense.play_signal(signal)
+        motors.play_signal(signal)
         print("Done.")
         return
     frames, cut_short = player.render(notes, settings)
@@ -248,17 +250,16 @@ def command_play(args) -> None:
 def command_texture(args) -> None:
     amplitude_from_volume(args.volume)  # validates the range
     if args.controller == "switch2":
-        raise ControllerError("Textures only work on the DualSense.")
-    print(f"{args.name}: playing on the DualSense. Press Control+C to stop.", flush=True)
+        raise ControllerError("Textures and scenes do not work on the Switch 2 controller.")
+    print(f"{args.name}: playing. Press Control+C to stop.", flush=True)
     with_sound = {**textures.WITH_SOUND, **instruments.INSTRUMENTS, **scenes.SCENES}
     if args.name in with_sound:
         haptics, heard = with_sound[args.name](args.volume)
-        if dualsense.find_sink() is None:
-            raise ControllerError("No PS5 DualSense controller found. Plug it in with a USB-C cable and try again.")
+        motors.require()
         with headset.playing(heard):
-            dualsense.play_signal(haptics)
+            motors.play_signal(haptics)
     else:
-        dualsense.play_signal(textures.TEXTURES[args.name](args.volume))
+        motors.play_signal(textures.TEXTURES[args.name](args.volume))
     print("Done.")
 
 
@@ -302,6 +303,23 @@ def command_idea(args) -> None:
     runner.run(kind, args.config or runner.CONFIG, options)
 
 
+def command_steam_test(args) -> None:
+    """Short, quiet pulses that show which motor is which, and whether recorded sound works at all."""
+    amplitude_from_volume(args.volume)  # validates the range
+    if steam_controller.find_path() is None:
+        raise ControllerError("No Steam Controller (2026) found. Plug it in with a USB-C cable and try again.")
+    pulse = feel.numpy.sin(2 * feel.numpy.pi * 160 * feel.numpy.arange(feel.SAMPLE_RATE // 2) / feel.SAMPLE_RATE)
+    pulse *= feel.numpy.hanning(len(pulse)) * args.volume
+    for group, name in (("pads", "trackpad"), ("grips", "grip")):
+        for side in ("left", "right"):
+            print(f"{side.capitalize()} {name}.", flush=True)
+            steam_controller.play_signal(pulse, side, group)
+            time.sleep(1)
+    print("All four together.", flush=True)
+    steam_controller.play_signal(pulse)
+    print("Done.")
+
+
 def command_songs(args) -> None:
     for path in sorted(SONG_DIRECTORY.glob("*.txt")):
         print(path.stem)
@@ -313,7 +331,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--verbose", action="store_true", help="print the controller's replies during start-up")
     parser.add_argument(
-        "--controller", choices=["auto", "switch2", "dualsense"], default="auto", help="default: whichever is connected"
+        "--controller", choices=["auto", "switch2", "dualsense", "steam"], default="auto", help="default: whichever is connected"
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -331,6 +349,10 @@ def build_parser() -> argparse.ArgumentParser:
     find_beacons = commands.add_parser("finder", help="find hidden beacons by turning the DualSense")
     find_beacons.add_argument("--config", type=Path, help="settings file (default haptics.toml)")
     find_beacons.set_defaults(run=command_finder)
+
+    steam = commands.add_parser("steam-test", help="Steam Controller (2026): feel each motor in turn, quietly (untested)")
+    add_volume(steam, 0.3)
+    steam.set_defaults(run=command_steam_test)
 
     game = commands.add_parser("bejeweled", help="feel Bejeweled 3 on the DualSense (needs the Bejeweled 3 Access mod)")
     game.set_defaults(run=command_bejeweled)
@@ -417,6 +439,7 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     # Treat a polite kill like Control+C so the motors are always silenced on the way out.
     signal.signal(signal.SIGTERM, raise_keyboard_interrupt)
+    motors.chosen = args.controller if args.controller in ("dualsense", "steam") else "auto"
     try:
         args.run(args)
     except ControllerError as error:

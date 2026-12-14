@@ -71,6 +71,34 @@ That is 96 codes per octave, or 8 codes per semitone. Whether the offset of 1 is
 
 Unknown until tested: whether the formula is right, whether both bands accept any pitch, and the range over which the actuators are actually audible. The `tone` and `sweep` commands exist to find out.
 
+# Steam Controller (2026)
+
+Added 2026-12-14. Everything here is **Source** level: read in public code, never run on a real controller by us.
+
+| Source | Used for | License |
+|---|---|---|
+| [SDL](https://github.com/libsdl-org/SDL) `SDL_hidapi_steam_triton.c`, `steam/controller_structs.h`, `usb_ids.h` (main, fetched 2026-12-14) | USB IDs, the ready-made effects | zlib |
+| [TritonLib](https://github.com/Pixel1011/TritonLib) `bed0587` and [SteamHapticsPlayer](https://github.com/Pixel1011/SteamHapticsPlayer) `6aa412b`, by Pixel1011, which credits iczero | Streaming recorded sound, motor numbers | Apache 2.0 |
+
+Facts only; the code in `haptic_vision/steam_controller.py` was written independently. SteamHapticsPlayer's repository
+also holds a copy of Valve's firmware, which we did not open and must never copy.
+
+USB ID `28de:1302` on a cable (`1304` is the wireless puck, `1305` the Steam Machine). Haptics go to the HID interface
+with vendor usage page `0xFF00`, as output reports.
+
+| Report | Content after the ID |
+|---|---|
+| `0x86` streaming mode | operation (1 off, 2 on), motors, format (0 is 16-bit, 8 kHz) |
+| `0x88` stereo sound | bytes used for each side (30), then 31 bytes left and 31 bytes right, 16-bit little endian |
+
+Motors: 2 is both trackpads, 5 is both grips (one comment in the source calls 5 "everything"). A player turns both off,
+waits 10 ms, turns both on, then sends 15 samples for each side every 1.875 ms. The puck lacks the bandwidth for this
+format and needs 8-bit mu-law (format 8); we do not support it.
+
+SDL also lists ready-made clicks, tones with a wobble, sweeps and scripts (`0x81` to `0x85`), which name one side or
+motor each. We do not use them yet. A mono sound report (`0x87`, with a motor number) also exists and might allow four
+different sounds at once. Unknown: that, the real strength and range of each motor, and whether long use is safe.
+
 # PS5 DualSense
 
 Added 2026-12-12. Over USB the controller is a four-channel, 48 kHz, 16-bit sound device (observed here). Channels 1 and 2 (FL, FR) are the speaker and headphones; channels 3 and 4 (RL, RR) are the left and right motors (general knowledge of the device, awaiting the user's confirmation). No setup command is sent: SDL's source notes that audio haptics are active unless rumble emulation has been switched on, so a game's ordinary rumble might disable them until the controller is reconnected (not tested).

@@ -46,6 +46,20 @@ beats and sounds with them, to actual music, and then to motion. The rest is his
 The numbered ideas are small demonstrations for games to borrow from. Most have only been tested by simulated players
 so far.
 
+## What may come next: the Steam Controller
+
+If I can get my hands on Valve's new Steam Controller (2026), there is potentially a lot of great stuff to come. It has
+four detailed motors instead of the DualSense's two: one under each trackpad and a stronger one in each grip. That
+could mean:
+
+- feeling a game board under your thumb as you slide it across a trackpad, with its own feel for each piece;
+- explosions in your palms while fine detail, like gravel, runs under your thumbs;
+- more places to point you, for finding your way.
+
+The first code for it is already here, so the effects above can be tried the day a controller arrives. **It has never
+run on a real Steam Controller**, so treat all of this as hopes, not features. If you have one and would like to help,
+see [the Steam Controller notes](docs/commands.md#steam-controller-2026-untested).
+
 ## Is this just a tech demo? What is the use case?
 
 The effects here are demonstrations, but the use is real: playing a game by touch when you cannot see the screen.
@@ -97,6 +111,7 @@ to install. It comes with a C# file for Unity mods. Download it from
 - **Triggers and motion:** adaptive triggers and the gyroscope are used through the controller's USB (HID) reports.
 - **Adjustable:** strengths, distances and timing are in plain text files with notes, [`haptics.toml`](haptics.toml) and
   [`ideas.toml`](ideas.toml).
+- **Steam Controller (2026), untested:** the same effects, sent as 16-bit, 8 kHz sound in HID reports.
 - **Switch 2 Pro Controller:** music only, as up to four tones at once. See the [protocol notes](docs/protocol.md).
 
 | Folder | Contents |

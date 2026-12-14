@@ -1,6 +1,6 @@
 # Current status
 
-Last updated 2026-12-13. Alpha. This is the public summary; the full working log, with private notes, is kept off GitHub.
+Last updated 2026-12-14. Alpha. This is the public summary; the full working log, with private notes, is kept off GitHub.
 
 ## Checked on real controllers
 
@@ -15,6 +15,12 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 - The bounce scenes (`trampoline`, `pogo`, `jelly`, 2026-12-13): played on the controller, the user said "this one's great" (which of the three was not named) and asked for rolling after the bounce: `jelly-roll` and `barrel-roll`, "that's great". Then asked to juggle, bounce and roll a ball for 45 seconds with the gyro: number 44, run on the controller (best streak 23): "super good. I really like that." Then asked for it on gravel and other ground, like Astro's Playroom: number 45 and `scene terrains`, liked. Next: carrying a cup without spilling.
 - The digging scenes (`dog-dig`, `drill`, asked for 2026-12-13): liked by the user.
 - `examples/from_another_program.py` with a real controller.
+
+## Written but never run on a real controller
+
+- **Steam Controller (2026) output** (2026-12-14, asked for by the user, who hopes to get one): `steam_controller.py`,
+  `--controller steam` and `steam-test`. Tested only with a pretend controller: report layout, pitch, sides, strength,
+  timing, and that the motors are switched off at the end. Protocol and sources: [protocol.md](protocol.md).
 
 ## In progress
 
@@ -42,3 +48,4 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 ## Next
 
 1. Have someone run `native/` on real Windows.
+2. When a Steam Controller arrives: `steam-test`, then songs and scenes, then try four separate sounds. Set `LEVEL` by feel.

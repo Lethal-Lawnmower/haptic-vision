@@ -13,7 +13,7 @@ from . import settings
 from .controller import ControllerError
 from .ideas.base import click, failure, joined, layered, place, tap, unclick
 from .ideas.gems import Gems, gem_touch
-from .live import LiveHaptics
+from .live import open_live
 
 PORT = 47803
 COLUMNS = ROWS = 8
@@ -106,7 +106,7 @@ def run(path=settings.CONFIG, seconds: float | None = None) -> None:
     translator = Translator(settings.load(path)["bejeweled"], numpy.random.default_rng())
     channel = listen()
     channel.settimeout(0.5)
-    with channel, LiveHaptics() as haptics:
+    with channel, open_live() as haptics:
         haptics.soften = True  # a whole board can land at once
         print("Ready. Waiting for Bejeweled 3. Press Control+C to stop.", flush=True)
         began, heard = time.monotonic(), False

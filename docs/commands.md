@@ -25,6 +25,22 @@ Control+C stops playback and silences the motors. Useful `play` options:
 `--volume 0..1`, `--seconds N` (only the opening), `--transpose SEMITONES`, `--layout split|double`,
 `--min-hz` / `--max-hz` (notes outside the range are moved by octaves).
 
+## Steam Controller (2026), untested
+
+Written from public information before we had the controller. Nothing here has run on a real one. Start with this:
+
+    ./haptic-vision steam-test                one quiet pulse on each trackpad, each grip, then all four
+    ./haptic-vision --controller steam scene gems
+
+`steam-test` says which motor should be pulsing. Please report what you actually feel. `play`, `tone`, `texture`,
+`scene`, `instrument` and `bejeweled` also accept this controller; `finder`, `triggers` and the numbered ideas still
+need a DualSense.
+
+- USB cable only, not the wireless puck. Close Steam first.
+- Everything is held to half strength (`LEVEL` in `steam_controller.py`) until it has been felt on a real one.
+- The way sound is streamed was worked out by others and is not documented by Valve. Keep first tries short.
+- Left and right go to the trackpads and grips alike. Whether all four can play different sounds at once is not known.
+
 ## Voices
 
 Each actuator plays two tones at once, so four notes can sound together.

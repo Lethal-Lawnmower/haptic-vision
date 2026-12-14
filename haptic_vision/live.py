@@ -11,7 +11,7 @@ import threading
 
 import numpy
 
-from . import alsa_volume, dualsense, headset
+from . import alsa_volume, dualsense, headset, motors, steam_controller
 from .controller import ControllerError
 from .feel import SAMPLE_RATE
 
@@ -71,19 +71,60 @@ class LiveHaptics:
         if not self._feeder.is_alive() or self._process.poll() is not None:
             raise ControllerError("The stream to the controller stopped. Was it unplugged?")
 
+    def _next_block(self):
+        with self._lock:
+            block, self._waiting = self._waiting[:BLOCK], self._waiting[BLOCK:]
+        full = numpy.zeros((BLOCK, 2))
+        full[: len(block)] = block
+        if self.voice is not None:
+            full += self.voice.block(BLOCK)
+        return numpy.tanh(full) if self.soften else numpy.clip(full, -1, 1)
+
     def _feed(self) -> None:
         while self._running:
-            with self._lock:
-                block, self._waiting = self._waiting[:BLOCK], self._waiting[BLOCK:]
-            full = numpy.zeros((BLOCK, 2))
-            full[: len(block)] = block
-            if self.voice is not None:
-                full += self.voice.block(BLOCK)
-            full = numpy.tanh(full) if self.soften else numpy.clip(full, -1, 1)
             try:
-                self._process.stdin.write(self._encode(full))
+                self._process.stdin.write(self._encode(self._next_block()))
             except OSError:
                 return
+
+
+class LiveSteam(LiveHaptics):
+    """The same, on a 2026 Steam Controller. Not yet run on a real one."""
+
+    def __init__(self):
+        self.soften = False
+        self.voice = None
+        self._stream = steam_controller.Stream()
+        self._waiting = numpy.zeros((0, 2))
+        self._lock = threading.Lock()
+        self._running = True
+
+    def __enter__(self):
+        self._stream.__enter__()
+        self._feeder = threading.Thread(target=self._feed, daemon=True)
+        self._feeder.start()
+        return self
+
+    def __exit__(self, *_):
+        self._running = False
+        self._feeder.join(timeout=2)
+        self._stream.__exit__(None, None, None)
+
+    def check(self) -> None:
+        if not self._feeder.is_alive():
+            raise ControllerError("The stream to the controller stopped. Was it unplugged?")
+
+    def _feed(self) -> None:
+        try:
+            while self._running:
+                self._stream.write(self._next_block())
+        except ControllerError:
+            return  # check() reports it
+
+
+def open_live() -> LiveHaptics:
+    """Live haptics on whichever controller is connected."""
+    return LiveSteam() if motors.require() == "steam" else LiveHaptics()
 
 
 class LiveSound(LiveHaptics):

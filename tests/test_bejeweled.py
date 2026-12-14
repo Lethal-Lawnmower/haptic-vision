@@ -60,7 +60,7 @@ class TranslatorTests(unittest.TestCase):
                 sender.sendto(text.encode(), channel.getsockname())
         with (
             mock.patch.object(bejeweled, "listen", lambda: channel),
-            mock.patch.object(bejeweled, "LiveHaptics", lambda: haptics),
+            mock.patch.object(bejeweled, "open_live", lambda: haptics),
             contextlib.redirect_stdout(io.StringIO()) as printed,
         ):
             bejeweled.run(seconds=0.2)
