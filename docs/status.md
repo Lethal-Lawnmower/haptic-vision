@@ -11,7 +11,7 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 
 ## Checked only offline, with simulated players
 
-- The other 42 numbered ideas, and playing number 42 by hand. Number 43 (vines and whip, 2026-12-13) was felt playing itself: "good", then made rougher as asked; the rough version and playing it by hand are not judged yet.
+- The other 42 numbered ideas, and playing number 42 by hand. Number 43 (vines and whip, 2026-12-13) was felt playing itself, rough and smooth: "both of those are great". Playing it by hand is not judged.
 - `examples/from_another_program.py` with a real controller.
 
 ## In progress
@@ -27,6 +27,8 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 - DualSense over Bluetooth is not supported.
 
 ## Decisions
+
+- **Purpose (user, 2026-12-13):** this is a collection of effects and ideas for using vibration naturally in games, not a game for people to test. [effects.md](effects.md) is the way in.
 
 - 2026-12-13, user: license GPL 3, the same as their other mods (version 3 only). Put the project on GitHub, leaving out all MIDI files and copyrighted material. It started as a private repository; the user made it public the same day.
 

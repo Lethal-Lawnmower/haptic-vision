@@ -103,6 +103,12 @@ cover the melody. Each side is limited on its own.
 - **Scream:** the real recording is heard; the hands get one gliding tone at its pitch
   divided by 5.5, with its loudness. This replaces the failed layered recording.
 
+- **Swinging on a vine or whip** (user, rough and smooth: "both of those are great"): side is
+  the place in the swing. A 68-143 Hz tone (whip 95-170) whose strength follows speed squared,
+  so it is nearly gone at the top. A puff of air crosses the middle. Vine creak: knocks at
+  150-215 Hz whose gaps grow from 16 to 75 ms. Roughness is extra grains on top: 85-320 Hz,
+  4-13 ms for bark; 170-420 Hz, 2-6 ms for braid; more and stronger under load.
+
 ## Triggers (user: "awesome")
 
 Adjust them in [`haptics.toml`](../haptics.toml), then run `./haptic-vision triggers`. A wrong

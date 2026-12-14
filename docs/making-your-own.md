@@ -42,7 +42,7 @@ from .base import LEFT, RIGHT, Idea, chime, tap
 
 
 class Knock(Idea):
-    number, name = 43, "knock"
+    number, name = 44, "knock"
     summary = "Each trigger knocks in its own hand."
     how = "Pull a trigger. Circle leaves."
     settings = {"pitch": (140.0, 60, 330, "higher is sharper")}  # normal, lowest, highest, note

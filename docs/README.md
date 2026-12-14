@@ -1,5 +1,6 @@
 # Documentation index
 
+- [effects.md](effects.md): every kind of effect, how to feel it, and where a game could use it. Start here.
 - [commands.md](commands.md): every command of the Linux program, with options.
 - [status.md](status.md): current state, what is verified, next steps, decisions and approvals.
 - [protocol.md](protocol.md): how the controller is driven over USB, with the evidence for each fact.

@@ -4,6 +4,9 @@ Haptic Vision is an open-source project that turns game information into touch. 
 PS5 DualSense controller to tell a player what is happening, where it is, and how close it is. It is made with
 blind players in mind first.
 
+It is not a game. It is a collection of effects, and ideas for using them, so that games can use vibration naturally.
+[Browse the effects](docs/effects.md): what each one feels like, how to try it, and where a game could use it.
+
 **Status: alpha.** It works on real controllers, but much of it is still experimental. [Current status](docs/status.md)
 lists exactly what has been tested and what has not.
 
@@ -31,13 +34,14 @@ beats and sounds with them, to actual music, and then to motion. The rest is his
 | Ground and terrain | Walking on sand, gravel, wood and metal; dragging a hand through sand |
 | Finding your way | Turn the controller to find hidden beacons: the hand that pulses is the way to turn, and faster means closer |
 | The world around you | A train passing from one side to the other, thunder, wind, a helicopter, a car changing gear |
+| Movement | Swinging on a vine or a whip: your weight builds at the bottom, disappears at the top, and the rope is rough in your hands |
 | Triggers | A bow that gets harder to draw, a gun with a trigger wall, a machine gun that kicks |
 | Music | MIDI files, with a different feel for each instrument |
 | Games | [Bejeweled 3](https://github.com/Lethal-Lawnmower/Bejeweled3-Access): gems explode, then land one by one, on the side and at the height where they fall |
-| Experiments | [43 numbered ideas](docs/ideas.md), from lock-on clicks and wall sensing to a marble maze |
+| More ideas | [43 numbered ideas](docs/ideas.md), from lock-on clicks and wall sensing to a marble maze |
 
-Most of the numbered ideas have only been tested by simulated players so far. The navigation ones are small practice
-rooms, not yet part of a game.
+The numbered ideas are small demonstrations for games to borrow from. Most have only been tested by simulated players
+so far.
 
 ## Getting started
 
@@ -51,6 +55,7 @@ the controller.
     ./haptic-vision info
     ./haptic-vision texture sand-walk
     ./haptic-vision scene gems
+    ./haptic-vision scene vines
     ./haptic-vision finder
 
 `info` only checks the controller. Control+C stops anything. Everything else is in the [command list](docs/commands.md).

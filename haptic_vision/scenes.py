@@ -210,4 +210,18 @@ def whip(volume: float):
     return ropes.show(ropes.WHIP, 3, volume)
 
 
-SCENES = {"healing": healing, "gems": gems, "vines": vines, "whip": whip, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream}
+def vines_smooth(volume: float):
+    """The vine without the rough bark."""
+    from .ideas import ropes
+
+    return ropes.show(ropes.VINE, 3, volume, roughness=0.0)
+
+
+def whip_smooth(volume: float):
+    """The whip without the braid."""
+    from .ideas import ropes
+
+    return ropes.show(ropes.WHIP, 3, volume, roughness=0.0)
+
+
+SCENES = {"healing": healing, "gems": gems, "vines": vines, "whip": whip, "vines-smooth": vines_smooth, "whip-smooth": whip_smooth, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream}

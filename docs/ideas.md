@@ -69,7 +69,7 @@ Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --fil
 43. Vines and whip (asked for 2026-12-13: "a rope swinging feeling", like vines in Donkey Kong Country or the whip in Castlevania): cross a gap by letting go and catching.
     - Side is where you are in the swing. Your weight and the air build through the bottom and fade to nothing at the top, where the rope creaks (the whip's chain ticks instead).
     - Two light ticks on the right: a good moment to let go. Silence: you are in the air. A double brush on the right: the next one is in reach.
-    - The rope is rough in the hands: coarse grains for a vine, fine ones for the whip, more of them under load (user, after the first version: "that one's good", add "granularity / rough"). Adjust with `roughness`.
+    - The rope is rough in the hands: coarse grains for a vine, fine ones for the whip, more of them under load (user, after the first version: "that one's good", add "granularity / rough"). Adjust with `roughness`. The user liked both, so the first version stays as `scene vines-smooth` and `whip-smooth`.
     - The trigger is the grip, and pulls hardest against the finger at the bottom. Leaning with the swing takes you higher.
     - `./haptic-vision scene vines` and `./haptic-vision scene whip` play it by themselves. To play: `./haptic-vision idea vines`; `style = 2` in `ideas.toml` is the whip.
 
@@ -81,7 +81,7 @@ Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --fil
 - Haptics support speech; they do not replace it.
 
 ## Simplifications in this first version
-- These are small practice rooms, not connected to any game.
+- These are demonstrations of effects for games to borrow, not games themselves (user, 2026-12-13). [effects.md](effects.md) says where each could be used.
 - 13 Compass: north is a made-up direction; the DualSense has no magnetic compass.
 - 29 Voices: the three speakers are made up from rhythm and pitch, with no words.
 - 40 Film: it tells sudden from steady and low from high, not a door from a gunshot.

@@ -243,9 +243,9 @@ class Vines(Idea):
         self.phase, self.next_tap, self.must_let_go = "ready", player.now + 1.8, player.pull > LETS_GO_AT
 
 
-def show(style: int, count: int, volume: float, seed: int = 8):
+def show(style: int, count: int, volume: float, seed: int = 8, **changes):
     """The idea playing itself, as one effect to feel and one to hear."""
-    config = {name: entry[0] for name, entry in Vines.settings.items()} | {"style": style, "vines": count}
+    config = {name: entry[0] for name, entry in Vines.settings.items()} | {"style": style, "vines": count} | changes
     if style == WHIP:
         config["swing_seconds"] = 2.1
     idea, out, block = Vines(config, numpy.random.default_rng(seed)), Out(), 240
