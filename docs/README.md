@@ -1,5 +1,6 @@
 # Documentation index
 
+- [commands.md](commands.md): every command of the Linux program, with options.
 - [status.md](status.md): current state, what is verified, next steps, decisions and approvals.
 - [protocol.md](protocol.md): how the controller is driven over USB, with the evidence for each fact.
 - [dualsense-haptics-research.md](dualsense-haptics-research.md): how others drive DualSense haptics, licences, and what touch research suggests for accessibility.
