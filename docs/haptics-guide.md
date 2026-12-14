@@ -109,6 +109,16 @@ cover the melody. Each side is limited on its own.
   150-215 Hz whose gaps grow from 16 to 75 ms. Roughness is extra grains on top: 85-320 Hz,
   4-13 ms for bark; 170-420 Hz, 2-6 ms for braid; more and stronger under load.
 
+- **Bouncing** (2026-12-13, not judged yet; `bouncing.py`): land with a thump, sink in while
+  pitch and strength rise together, wobble on letting go, then silence in the air. Time in
+  the air follows the square root of the height. Each kind is one `Spring(...)` line:
+
+| Kind | Sinks in for | Pitch, slack to tight | Wobble after | Extra |
+|---|---|---|---|---|
+| Trampoline | 0.36 s | 70-175 Hz | 11 a second | Air rushes up before each landing |
+| Pogo | 0.17 s | 120-290 Hz | 19 a second | Five coil clicks; hops from hand to hand |
+| Jelly | 0.30 s | 60-120 Hz | 6.5 a second | Rocks between the hands, hardly any silence |
+
 ## Triggers (user: "awesome")
 
 Adjust them in [`haptics.toml`](../haptics.toml), then run `./haptic-vision triggers`. A wrong

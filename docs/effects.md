@@ -18,6 +18,9 @@ connecting a game is in [making your own](making-your-own.md).
 | Walking on sand, gravel, wood, metal (liked) | `texture sand-walk`, `gravel-walk`, `wood-walk`, `metal-walk` | Footsteps that tell you what you stand on |
 | Dragging through sand | `texture sand-drag` | Sliding, crawling, digging |
 | Swoosh, swish, circle | `texture swoosh`, `swish`, `circle` | Sword swings, dodges, spins, spells |
+| Trampoline | `scene trampoline` | Trampolines, mushrooms and bounce pads that throw you higher each time |
+| Pogo stick | `scene pogo` | Quick hops, pogo attacks, springs along a path |
+| Wobbly jelly | `scene jelly` | Slimes, soft creatures, bouncy castles |
 | Spring | `texture spring` | Bounce pads, charged jumps |
 | Bouncing ball (liked) | `texture ball` | Grenades, balls, dropped loot |
 

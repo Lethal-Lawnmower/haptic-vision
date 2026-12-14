@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy
 
+from . import bouncing
 from . import sound as recordings
 from .controller import ControllerError
 from .feel import SAMPLE_RATE
@@ -224,4 +225,4 @@ def whip_smooth(volume: float):
     return ropes.show(ropes.WHIP, 3, volume, roughness=0.0)
 
 
-SCENES = {"healing": healing, "gems": gems, "vines": vines, "whip": whip, "vines-smooth": vines_smooth, "whip-smooth": whip_smooth, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream}
+SCENES = {"healing": healing, "gems": gems, "vines": vines, "whip": whip, "vines-smooth": vines_smooth, "whip-smooth": whip_smooth, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream, **bouncing.SCENES}
