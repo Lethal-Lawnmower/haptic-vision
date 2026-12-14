@@ -124,6 +124,13 @@ cover the melody. Each side is limited on its own.
   follows the path with a small sway each turn, and it rocks back and forth to a stop. The
   barrel adds three wooden knocks a turn and light gravel; the jelly is only soft swells.
 
+- **Dog digging** (2026-12-13, not judged yet; `digging.py`): paws take turns, 6 to 8 scoops a
+  second. Each is three claw ticks, sand grains over an 80-105 Hz body, then a light spray. Bursts of
+  9, 13 and 17 with sniffs between them, lower as the hole deepens; a hollow knock, then a wagging tail.
+- **Drill** (not judged yet): a 235 Hz motor that sags to about 135 Hz under load, with a flutter at a seventh of
+  its pitch. Sand grains while it cuts, gravel and kicks in the stony layer. Breaking through is
+  one thud, then the load vanishes and the motor races.
+
 ## Triggers (user: "awesome")
 
 Adjust them in [`haptics.toml`](../haptics.toml), then run `./haptic-vision triggers`. A wrong

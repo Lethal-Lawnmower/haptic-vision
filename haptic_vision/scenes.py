@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy
 
-from . import bouncing
+from . import bouncing, digging
 from . import sound as recordings
 from .controller import ControllerError
 from .feel import SAMPLE_RATE
@@ -232,4 +232,4 @@ def terrains(volume: float):
     return grounds.show(volume)
 
 
-SCENES = {"healing": healing, "terrains": terrains, "gems": gems, "vines": vines, "whip": whip, "vines-smooth": vines_smooth, "whip-smooth": whip_smooth, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream, **bouncing.SCENES}
+SCENES = {"healing": healing, "terrains": terrains, "gems": gems, "vines": vines, "whip": whip, "vines-smooth": vines_smooth, "whip-smooth": whip_smooth, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream, **bouncing.SCENES, **digging.SCENES}

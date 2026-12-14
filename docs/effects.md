@@ -16,6 +16,8 @@ connecting a game is in [making your own](making-your-own.md).
 | Swinging on a whip, rough (liked) | `scene whip` | Whips and chains that latch onto hooks |
 | Swinging on a whip, smooth (liked) | `scene whip-smooth` | Energy ropes, wires |
 | Walking on sand, gravel, wood, metal (liked) | `texture sand-walk`, `gravel-walk`, `wood-walk`, `metal-walk` | Footsteps that tell you what you stand on |
+| A dog digging in sand | `scene dog-dig` | Animal companions, digging up treasure, playing as the dog |
+| Drilling through sand and stone | `scene drill` | Drills, mining, tunnelling machines: how hard the ground is, and when you are through |
 | Dragging through sand | `texture sand-drag` | Sliding, crawling, digging |
 | Swoosh, swish, circle | `texture swoosh`, `swish`, `circle` | Sword swings, dodges, spins, spells |
 | Trampoline | `scene trampoline` | Trampolines, mushrooms and bounce pads that throw you higher each time |

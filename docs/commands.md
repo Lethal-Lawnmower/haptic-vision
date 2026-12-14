@@ -83,7 +83,7 @@ same time.
 
 ## Scenes (DualSense and headset)
 
-`./haptic-vision scene thunderstorm` (or `car`, `helicopter`, `scream`, `gems`, `vines`, `whip`, `vines-smooth`, `whip-smooth`, `trampoline`, `pogo`, `jelly`, `jelly-roll`, `barrel-roll`, `terrains`). `healing` needs your own
+`./haptic-vision scene thunderstorm` (or `car`, `helicopter`, `scream`, `gems`, `vines`, `whip`, `vines-smooth`, `whip-smooth`, `trampoline`, `pogo`, `jelly`, `jelly-roll`, `barrel-roll`, `terrains`, `dog-dig`, `drill`). `healing` needs your own
 `Healing Jingle.mid` in the `midi` folder.
 
 ## Triggers (DualSense)
