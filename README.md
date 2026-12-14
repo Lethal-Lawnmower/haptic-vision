@@ -5,6 +5,9 @@ PS5 DualSense controller to tell a player what is happening, where it is, and ho
 blind players in mind first.
 
 It is not a game. It is a collection of effects, and ideas for using them, so that games can use vibration naturally.
+**These effects are starting points.** They are not the only ones to use, and you do not have to use them as they are.
+They show what vibration can do, so that you can make your own.
+
 [Browse the effects](docs/effects.md): what each one feels like, how to try it, and where a game could use it.
 
 **Status: alpha.** It works on real controllers, but much of it is still experimental. [Current status](docs/status.md)
@@ -42,6 +45,12 @@ beats and sounds with them, to actual music, and then to motion. The rest is his
 
 The numbered ideas are small demonstrations for games to borrow from. Most have only been tested by simulated players
 so far.
+
+## Proof of concept: a pathfinder you can feel
+
+I have started building a pathfinder that guides the player through haptics. It is a proof of concept and not part of
+any public project yet, but it already works really well. The [beacon finder](docs/effects.md#finding-things) here shows
+the basic idea: the hand that pulses is the way to turn, and faster means closer.
 
 ## Getting started
 

@@ -1,7 +1,8 @@
 # Effects, and where a game could use them
 
-Haptic Vision is a collection of feelings to borrow, not a game. Find one here, feel it, then use it where it fits
-naturally: alongside what the game already plays and says, not in place of it.
+Haptic Vision is a collection of feelings to learn from, not a game and not a fixed set. These are starting points: ways
+vibration could be used, so that you can make your own. Find one here, feel it, then change it or build something new
+that fits your game, alongside what the game already plays and says.
 
 Commands start with `./haptic-vision`. "Liked" means a blind player felt it and said it was good. Everything else is a
 starting point that nobody has judged yet. Recipes with pitches and timings are in the [haptics guide](haptics-guide.md);
@@ -16,8 +17,8 @@ connecting a game is in [making your own](making-your-own.md).
 | Swinging on a whip, rough (liked) | `scene whip` | Whips and chains that latch onto hooks |
 | Swinging on a whip, smooth (liked) | `scene whip-smooth` | Energy ropes, wires |
 | Walking on sand, gravel, wood, metal (liked) | `texture sand-walk`, `gravel-walk`, `wood-walk`, `metal-walk` | Footsteps that tell you what you stand on |
-| A dog digging in sand | `scene dog-dig` | Animal companions, digging up treasure, playing as the dog |
-| Drilling through sand and stone | `scene drill` | Drills, mining, tunnelling machines: how hard the ground is, and when you are through |
+| A dog digging in sand (liked) | `scene dog-dig` | Animal companions, digging up treasure, playing as the dog |
+| Drilling through sand and stone (liked) | `scene drill` | Drills, mining, tunnelling machines: how hard the ground is, and when you are through |
 | Dragging through sand | `texture sand-drag` | Sliding, crawling, digging |
 | Swoosh, swish, circle | `texture swoosh`, `swish`, `circle` | Sword swings, dodges, spins, spells |
 | Trampoline | `scene trampoline` | Trampolines, mushrooms and bounce pads that throw you higher each time |
@@ -25,7 +26,7 @@ connecting a game is in [making your own](making-your-own.md).
 | Wobbly jelly | `scene jelly` | Slimes, soft creatures, bouncy castles |
 | Bouncing, then rolling away (liked) | `scene jelly-roll`, `barrel-roll` | Barrels, boulders, loose wheels, slimes: which way it went, and when it stops |
 | A ball that follows your hands (liked) | `idea juggle` | Ball games, balancing, carrying something that can roll off, juggling |
-| A ball rolling over gravel, boards, sand, metal grating, grass, ice, mud and a puddle | `scene terrains`, or `idea terrain` to roll it yourself | Anything that rolls or drives: marbles, carts, vehicles, a rolling hero |
+| A ball rolling over gravel, boards, sand, metal grating, grass, ice, mud and a puddle (liked) | `scene terrains`, or `idea terrain` to roll it yourself | Anything that rolls or drives: marbles, carts, vehicles, a rolling hero |
 | Spring | `texture spring` | Bounce pads, charged jumps |
 | Bouncing ball (liked) | `texture ball` | Grenades, balls, dropped loot |
 
@@ -62,6 +63,7 @@ in the air, the landing.
 | Rail | `idea rail` | Staying on a path: silence means you are on it |
 | Doorway | `idea doorway` | An opening in a wall you are following |
 | Cliff edge | `idea cliff` | The ground goes silent on the side of the drop |
+| Pathfinding | Not released yet | A proof of concept in an unreleased project guides the player along a route by touch; its author says it works really well |
 | Echoes | `idea sonar` | How near things are around you |
 
 ## Puzzles, menus and music

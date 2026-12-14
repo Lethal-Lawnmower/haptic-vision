@@ -12,8 +12,8 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 ## Checked only offline, with simulated players
 
 - The other 43 numbered ideas, and playing number 42 by hand. Number 43 (vines and whip, 2026-12-13) was felt playing itself, rough and smooth: "both of those are great". Playing it by hand is not judged.
-- The bounce scenes (`trampoline`, `pogo`, `jelly`, 2026-12-13): played on the controller, the user said "this one's great" (which of the three was not named) and asked for rolling after the bounce: `jelly-roll` and `barrel-roll`, "that's great". Then asked to juggle, bounce and roll a ball for 45 seconds with the gyro: number 44, run on the controller (best streak 23): "super good. I really like that." Then asked for it on gravel and other ground, like Astro's Playroom: number 45 and `scene terrains`, played, waiting for the verdict. Next: carrying a cup without spilling.
-- The digging scenes (`dog-dig`, `drill`, asked for 2026-12-13): played on the controller, waiting for the verdict.
+- The bounce scenes (`trampoline`, `pogo`, `jelly`, 2026-12-13): played on the controller, the user said "this one's great" (which of the three was not named) and asked for rolling after the bounce: `jelly-roll` and `barrel-roll`, "that's great". Then asked to juggle, bounce and roll a ball for 45 seconds with the gyro: number 44, run on the controller (best streak 23): "super good. I really like that." Then asked for it on gravel and other ground, like Astro's Playroom: number 45 and `scene terrains`, liked. Next: carrying a cup without spilling.
+- The digging scenes (`dog-dig`, `drill`, asked for 2026-12-13): liked by the user.
 - `examples/from_another_program.py` with a real controller.
 
 ## In progress
@@ -29,6 +29,9 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 - DualSense over Bluetooth is not supported.
 
 ## Decisions
+
+- **Starting points (user, 2026-12-13):** the effects are examples of ways vibration could be used, for people to make their own; never present them as the only ones to use.
+- **Pathfinder (reported by the user, 2026-12-13):** a haptic pathfinder exists as a proof of concept in a project that is not public; they say it works really well. Not tested here.
 
 - **Purpose (user, 2026-12-13):** this is a collection of effects and ideas for using vibration naturally in games, not a game for people to test. [effects.md](effects.md) is the way in.
 
