@@ -244,3 +244,14 @@ bounce = 0.55  # how much height each bounce keeps, 0.1 to 0.85
 toss_speed = 70.0  # degrees a second that counts as a toss, 25 to 300
 air_seconds = 1.1  # how long the highest toss stays up, 0.5 to 3
 rolling = 0.7  # strength of the ball rolling, 0 to 1
+
+[terrain]
+# Idea 45. The same ball on eight grounds: gravel, boards, sand, metal grating, grass, ice, mud and a puddle.
+play_seconds = 72.0  # how long it lasts, 10 to 170
+ground_seconds = 9.0  # how long each ground lasts, 3 to 60
+texture = 0.8  # strength of the ground, 0 to 1
+slope = 1.0  # how strongly tilting pulls the ball, 0.3 to 3
+bounce = 0.55  # how much height each bounce keeps, 0.1 to 0.85
+toss_speed = 70.0  # degrees a second that counts as a toss, 25 to 300
+air_seconds = 1.1  # how long the highest toss stays up, 0.5 to 3
+rolling = 0.7  # strength of the ball rolling, 0 to 1

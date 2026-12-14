@@ -76,6 +76,10 @@ Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --fil
     - Lean and it rolls: a swell each time it turns over, a bump as the valve comes round, a knock at each side.
     - Flick the front up to toss it, harder for higher. Silence in the air, a rush of air before it lands, then bounces that shrink until it rolls.
     - Flick at the landing to juggle: each catch in a row starts from a higher note. `./haptic-vision idea juggle`.
+45. Terrain (asked for 2026-12-13: the ball "on gravel", "different terrains", "similar to how Astro's Playroom did it"; made from scratch, not copied): the ball from 44 on eight grounds.
+    - Gravel is uneven crunch; boards knock at each gap; sand is soft hiss and slows the ball; metal grating rings fast and high; grass whispers; ice is nearly silent and the ball keeps sliding; mud sticks and pops; a puddle sprinkles.
+    - Tosses land differently too: high off metal and boards, dead in mud.
+    - The ground changes every 9 seconds, or choose with left and right on the D-pad. `./haptic-vision idea terrain`, or `./haptic-vision scene terrains` to just feel it.
 
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.

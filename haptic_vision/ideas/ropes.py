@@ -12,7 +12,7 @@ import numpy
 from .. import triggers
 from ..feel import SAMPLE_RATE as RATE
 from ..textures import GRAVEL, Ground, footstep, grains, rushing_air, sides, smooth_step
-from .base import LEFT, MIDDLE, OFF, RIGHT, Idea, Out, Player, air, chime, joined, layered, place, rest, tap
+from .base import LEFT, MIDDLE, OFF, RIGHT, Idea, air, chime, joined, layered, perform, place, rest, tap
 
 VINE, WHIP = 1, 2
 # What runs under the hands: coarse, stringy bark, or the fine, tight braid of a whip.
@@ -248,12 +248,11 @@ def show(style: int, count: int, volume: float, seed: int = 8, **changes):
     config = {name: entry[0] for name, entry in Vines.settings.items()} | {"style": style, "vines": count} | changes
     if style == WHIP:
         config["swing_seconds"] = 2.1
-    idea, out, block = Vines(config, numpy.random.default_rng(seed)), Out(), 240
-    player = Player(step=block / RATE)
-    idea.begin(player, out)
-    hums, hums_heard, effects, pull, finished, reached = [], [], [], 0.0, False, None
-    while not finished:
-        player.now += player.step
+    idea = Vines(config, numpy.random.default_rng(seed))
+    pull, reached = 0.0, None
+
+    def drive(player):
+        nonlocal pull, reached
         swings = 2 if idea.crossed else 4  # a longer first ride, to get the feel of it
         if idea.phase == "ready":
             pull = float(player.now > 1.0)
@@ -264,19 +263,8 @@ def show(style: int, count: int, volume: float, seed: int = 8, **changes):
             if reached and player.now > reached + 0.18 and idea.crossed < count:
                 pull, reached = 1.0, None
         player.right = pull
-        finished = idea.step(player, out)
-        hums.append(out.hum.block(block))
-        hums_heard.append(out.hum_heard.block(block))
-        effects += [(len(hums) - 1, 0, effect) for effect in out.felt] + [(len(hums) - 1, 1, effect) for effect in out.heard]
-        out.felt, out.heard = [], []
-    length = max(start * block + len(effect) for start, _, effect in effects) + RATE // 4
-    tracks = [numpy.zeros((length, 2)) for _ in range(2)]
-    for track, hum in zip(tracks, (joined(*hums), joined(*hums_heard))):
-        track[: len(hum)] += hum[:length]
-    for start, which, effect in effects:
-        tracks[which][start * block : start * block + len(effect)] += effect
-    felt, heard = (numpy.tanh(track) for track in tracks)
-    return felt / numpy.abs(felt).max() * volume, heard
+
+    return perform(idea, drive, volume)
 
 
 IDEAS = [Vines]

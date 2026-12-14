@@ -16,7 +16,7 @@ from unittest import mock
 import numpy
 
 from haptic_vision import ideas, motion, music, triggers
-from haptic_vision.ideas import runner
+from haptic_vision.ideas import runner, terrains
 from haptic_vision.ideas.base import GUN, LOCKED, Out, Player, turn_to
 from haptic_vision.ideas.menus import braille_cells
 
@@ -65,8 +65,8 @@ class Session:
 
 class EveryIdeaTests(unittest.TestCase):
     def test_every_number_is_there_once(self):
-        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 45)))
-        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 44)
+        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 46)))
+        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 45)
 
     def test_shipped_settings_match_the_normal_values(self):
         self.assertEqual(runner.load_config(), runner.load_config(Path("missing.toml")))
@@ -200,6 +200,53 @@ class JuggleTests(unittest.TestCase):
     def test_a_ball_at_rest_can_be_tossed(self):
         session = self.play(lambda session: session.idea.lands is None and 10 < session.player.now < 10.1)
         self.assertEqual(session.idea.best, 1)
+
+
+class TerrainTests(unittest.TestCase):
+    def rolled(self, which, seconds=3.0):
+        """What is felt while the ball is kept moving on one ground, without the tone."""
+        session = Session("terrain", ground_seconds=60.0)
+        session.idea.which = which
+        session.idea.lands = None
+        for number in range(int(seconds / STEP)):
+            session.idea.at, session.idea.speed = 0.0, 1.2
+            session.tick()
+        return session
+
+    def test_every_ground_feels_different(self):
+        prints = {}
+        for which, ground in enumerate(terrains.TERRAINS):
+            felt = numpy.concatenate(self.rolled(which).felt)[:, 0]
+            power = numpy.abs(numpy.fft.rfft(felt)) ** 2
+            hz = numpy.fft.rfftfreq(len(felt), 1 / 48000)
+            prints[ground.name] = ((power * hz).sum() / power.sum(), (felt**2).sum())
+        for one, (pitch, amount) in prints.items():
+            for other, (pitch2, amount2) in prints.items():
+                if one != other:
+                    apart = abs(math.log2(pitch / pitch2)) > 0.12 or abs(math.log2(amount / amount2)) > 0.6
+                    self.assertTrue(apart, f"{one} and {other}: {prints}")
+
+    def test_the_ball_slides_on_ice_and_sticks_in_mud(self):
+        left = {}
+        for which, ground in enumerate(terrains.TERRAINS):
+            session = Session("terrain", ground_seconds=60.0)
+            session.idea.which, session.idea.lands, session.idea.at, session.idea.speed = which, None, -0.9, 1.0
+            for _ in range(100):
+                session.tick()
+            left[ground.name] = session.idea.speed
+        self.assertEqual(max(left, key=left.get), "ice")
+        self.assertEqual(min(left, key=left.get), "mud")
+
+    def test_ground_changes_by_itself_until_one_is_chosen(self):
+        session = Session("terrain", ground_seconds=3.0)
+        for _ in range(350):
+            session.tick()
+        self.assertEqual(session.notes, ["gravel", "wooden boards"])
+        session.tick(["left"])
+        for _ in range(700):
+            session.tick()
+        self.assertEqual(session.notes[-1], "gravel")
+        self.assertEqual(len(session.notes), 3)
 
 
 class AimingTests(unittest.TestCase):

@@ -225,4 +225,11 @@ def whip_smooth(volume: float):
     return ropes.show(ropes.WHIP, 3, volume, roughness=0.0)
 
 
-SCENES = {"healing": healing, "gems": gems, "vines": vines, "whip": whip, "vines-smooth": vines_smooth, "whip-smooth": whip_smooth, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream, **bouncing.SCENES}
+def terrains(volume: float):
+    """A ball rolling from hand to hand over eight kinds of ground."""
+    from .ideas import terrains as grounds
+
+    return grounds.show(volume)
+
+
+SCENES = {"healing": healing, "terrains": terrains, "gems": gems, "vines": vines, "whip": whip, "vines-smooth": vines_smooth, "whip-smooth": whip_smooth, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream, **bouncing.SCENES}

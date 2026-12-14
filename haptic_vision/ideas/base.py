@@ -126,6 +126,30 @@ class Scene(Idea):
         return False
 
 
+def perform(idea: Idea, drive, volume: float):
+    """An idea playing itself, as one effect to feel and one to hear. drive(player) moves the player."""
+    block = 240
+    out, player = Out(), Player(step=block / SAMPLE_RATE)
+    idea.begin(player, out)
+    hums, hums_heard, effects, finished = [], [], [], False
+    while not finished:
+        player.now += player.step
+        drive(player)
+        finished = idea.step(player, out)
+        hums.append(out.hum.block(block))
+        hums_heard.append(out.hum_heard.block(block))
+        effects += [(len(hums) - 1, which, effect) for which, new in enumerate((out.felt, out.heard)) for effect in new]
+        out.felt, out.heard = [], []
+    length = max([len(hums) * block, *(start * block + len(effect) for start, _, effect in effects)]) + SAMPLE_RATE // 4
+    tracks = [numpy.zeros((length, 2)) for _ in range(2)]
+    for track, hum in zip(tracks, (hums, hums_heard)):
+        track[: len(hum) * block] += numpy.concatenate(hum)
+    for start, which, effect in effects:
+        tracks[which][start * block : start * block + len(effect)] += effect
+    felt, heard = (numpy.tanh(track) for track in tracks)
+    return felt / numpy.abs(felt).max() * volume, heard
+
+
 # --- cues ---------------------------------------------------------------------------
 
 

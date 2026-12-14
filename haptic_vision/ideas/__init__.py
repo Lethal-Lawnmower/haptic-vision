@@ -1,9 +1,9 @@
 """The numbered ideas from docs/ideas.md, each one playable on its own."""
 
-from . import aiming, combat, gems, juggling, menus, paths, ropes, wild
+from . import aiming, combat, gems, juggling, menus, paths, ropes, terrains, wild
 
 IDEAS = sorted(
-    [*aiming.IDEAS, *paths.IDEAS, *combat.IDEAS, *menus.IDEAS, *wild.IDEAS, *gems.IDEAS, *ropes.IDEAS, *juggling.IDEAS], key=lambda idea: idea.number
+    [*aiming.IDEAS, *paths.IDEAS, *combat.IDEAS, *menus.IDEAS, *wild.IDEAS, *gems.IDEAS, *ropes.IDEAS, *juggling.IDEAS, *terrains.IDEAS], key=lambda idea: idea.number
 )
 
 

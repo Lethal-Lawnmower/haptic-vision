@@ -70,6 +70,16 @@ class Juggle(Idea):
     def side(self) -> float:
         return 0.5 + 0.48 * self.at
 
+    # How the ground behaves; idea 45 changes these.
+    drag, body = 0.45, 1.0
+
+    @property
+    def bounce(self) -> float:
+        return self.config["bounce"]
+
+    def landed_on(self, out, height: float):
+        pass
+
     def drop(self, player, height: float):
         self.height = height
         self.lands = player.now + self.config["air_seconds"] * math.sqrt(height)
@@ -117,7 +127,7 @@ class Juggle(Idea):
     def drift(self, player, out):
         pull = 3.0 * self.config["slope"] * math.sin(math.radians(player.lean - self.level))
         aloft = self.lands is not None
-        self.speed += (pull * (0.5 if aloft else 1.0) - (0.2 if aloft else 0.45) * self.speed) * player.step
+        self.speed += (pull * (0.5 if aloft else 1.0) - (0.2 if aloft else self.drag) * self.speed) * player.step
         self.speed = max(-4.0, min(4.0, self.speed))
         self.at += self.speed * player.step
         if not aloft:
@@ -133,7 +143,7 @@ class Juggle(Idea):
         self.last_turned = self.turned
         fast = min(1.0, abs(self.speed) / 2)
         heavy = 0.5 + 0.5 * math.cos(2 * math.pi * self.turned)
-        strength = self.config["rolling"] * min(1.0, 4 * fast) * (0.25 + 0.6 * fast) * (0.35 + 0.65 * heavy)
+        strength = self.body * self.config["rolling"] * min(1.0, 4 * fast) * (0.25 + 0.6 * fast) * (0.35 + 0.65 * heavy)
         out.drone(66 + 60 * fast, strength, self.side, heard=0.12)
         if math.floor(before) != math.floor(self.turned) and self.config["rolling"]:  # the valve comes round
             bump = tap(150, 0.012, self.config["rolling"] * (0.3 + 0.6 * fast), self.side)
@@ -167,12 +177,13 @@ class Juggle(Idea):
                     self.throw(player, out, height, True)
             return
         out.play(landing(self.height, self.side), 0.4 * landing(self.height, self.side, octave=3.0))
+        self.landed_on(out, self.height)
         self.landed = player.now
         flick = self.take_flick(player) if player.now < self.ends else None
         if flick is not None:
             self.throw(player, out, flick, True)
             return
-        after = self.config["bounce"] * self.height
+        after = self.bounce * self.height
         if after > LOWEST:
             self.drop(player, after)
         else:

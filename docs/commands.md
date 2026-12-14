@@ -83,7 +83,7 @@ same time.
 
 ## Scenes (DualSense and headset)
 
-`./haptic-vision scene thunderstorm` (or `car`, `helicopter`, `scream`, `gems`, `vines`, `whip`, `vines-smooth`, `whip-smooth`, `trampoline`, `pogo`, `jelly`, `jelly-roll`, `barrel-roll`). `healing` needs your own
+`./haptic-vision scene thunderstorm` (or `car`, `helicopter`, `scream`, `gems`, `vines`, `whip`, `vines-smooth`, `whip-smooth`, `trampoline`, `pogo`, `jelly`, `jelly-roll`, `barrel-roll`, `terrains`). `healing` needs your own
 `Healing Jingle.mid` in the `midi` folder.
 
 ## Triggers (DualSense)
@@ -101,7 +101,7 @@ unlocks; pull it. Adjust it under `[finder]` in `haptics.toml`.
 
 ## The numbered ideas (DualSense)
 
-`./haptic-vision ideas` lists 44 small things to try, from lock-on clicks to a marble maze.
+`./haptic-vision ideas` lists 45 small things to try, from lock-on clicks to a marble maze.
 `./haptic-vision idea 35` starts one; hold the controller still for a moment first. The options
 button stops it. Adjust them in `ideas.toml`. Details: [the ideas](ideas.md).
 To make your own or connect a game: [making your own](making-your-own.md).
