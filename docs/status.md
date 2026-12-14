@@ -17,8 +17,8 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 ## In progress
 
 - **Windows library** ([native/](../native/README.md), 2026-12-13): plays on a real DualSense under Wine; not run on Windows. A friend of the user is connecting Schedule 1.
-- **Bejeweled 3 without this program:** the next version of the mod plays the same effects itself. The user tried it: "absolute peak".
-- **Bejeweled 3** ([bejeweled.md](bejeweled.md)): the mod runs in the game under Proton and its first board message arrived here. The user played it with Steam open and said the haptics were "great" (2026-12-13), so the motors do work while Steam runs this game. Special gems and long chains were not reported on separately. The mod version that sends these messages is not released.
+- **Bejeweled 3 without this program:** from version 0.3 the mod plays the same effects itself. The user tried it: "absolute peak".
+- **Bejeweled 3** ([bejeweled.md](bejeweled.md)): the mod runs in the game under Proton and its first board message arrived here. The user played it with Steam open and said the haptics were "great" (2026-12-13), so the motors do work while Steam runs this game. Special gems and long chains were not reported on separately. From 0.3 it sends these messages with `haptics=program`.
 
 ## Known problems
 

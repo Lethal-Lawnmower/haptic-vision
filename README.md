@@ -33,7 +33,7 @@ beats and sounds with them, to actual music, and then to motion. The rest is his
 | The world around you | A train passing from one side to the other, thunder, wind, a helicopter, a car changing gear |
 | Triggers | A bow that gets harder to draw, a gun with a trigger wall, a machine gun that kicks |
 | Music | MIDI files, with a different feel for each instrument |
-| Games | Bejeweled 3: gems explode, then land one by one, on the side and at the height where they fall |
+| Games | [Bejeweled 3](https://github.com/Lethal-Lawnmower/Bejeweled3-Access): gems explode, then land one by one, on the side and at the height where they fall |
 | Experiments | [42 numbered ideas](docs/ideas.md), from lock-on clicks and wall sensing to a marble maze |
 
 Most of the numbered ideas have only been tested by simulated players so far. The navigation ones are small practice
@@ -58,7 +58,8 @@ the controller.
 ### Add it to a Windows game
 
 A small library in [native/](native/README.md) lets a C, C++ or C# mod play haptics, with nothing else for the player
-to install. It comes with a C# file for Unity mods. It has been tested on a real controller through Wine on Linux, but
+to install. It comes with a C# file for Unity mods. Download it from
+[Releases](https://github.com/Lethal-Lawnmower/haptic-vision/releases). It has been tested on a real controller through Wine on Linux, but
 **not on Windows yet**.
 
 ### Make your own

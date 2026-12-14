@@ -1,6 +1,9 @@
 # Bejeweled 3 (first version, 2026-12-13)
 
-1. In the mod's `settings.ini`, set `haptics=on`.
+From version 0.3, Bejeweled 3 Access plays these effects itself, so most players do not need this program. It is
+still the better way on Linux, where the mod alone can be very weak.
+
+1. In the mod's `settings.ini`, set `haptics=program`.
 2. Run `./haptic-vision bejeweled` and leave it running.
 3. Start Bejeweled 3 from Steam. It can also be started first.
 
