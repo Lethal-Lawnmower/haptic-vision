@@ -28,11 +28,10 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 
 ## Decisions
 
-- 2026-12-13, user: license GPL 3, the same as their other mods (version 3 only). Put the project on GitHub, leaving out all MIDI files and copyrighted material. It starts as a private repository; making it public is a separate decision.
+- 2026-12-13, user: license GPL 3, the same as their other mods (version 3 only). Put the project on GitHub, leaving out all MIDI files and copyrighted material. It started as a private repository; the user made it public the same day.
 
-- 2026-12-13, user: Bejeweled 3 Access releases controller support first (0.2.2 beta 1); haptics wait for its next release. So this repository stays private for now.
+- 2026-12-13, user: Bejeweled 3 Access releases controller support first (0.2.2 beta 1); haptics wait for its next release.
 
 ## Next
 
-1. Decide when to make the repository public; that must come before a mod release that mentions it.
-2. Have someone run `native/` on real Windows.
+1. Have someone run `native/` on real Windows.
