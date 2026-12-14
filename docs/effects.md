@@ -21,8 +21,8 @@ connecting a game is in [making your own](making-your-own.md).
 | Trampoline | `scene trampoline` | Trampolines, mushrooms and bounce pads that throw you higher each time |
 | Pogo stick | `scene pogo` | Quick hops, pogo attacks, springs along a path |
 | Wobbly jelly | `scene jelly` | Slimes, soft creatures, bouncy castles |
-| Bouncing, then rolling away | `scene jelly-roll`, `barrel-roll` | Barrels, boulders, loose wheels, slimes: which way it went, and when it stops |
-| A ball that follows your hands | `idea juggle` | Ball games, balancing, carrying something that can roll off, juggling |
+| Bouncing, then rolling away (liked) | `scene jelly-roll`, `barrel-roll` | Barrels, boulders, loose wheels, slimes: which way it went, and when it stops |
+| A ball that follows your hands (liked) | `idea juggle` | Ball games, balancing, carrying something that can roll off, juggling |
 | Spring | `texture spring` | Bounce pads, charged jumps |
 | Bouncing ball (liked) | `texture ball` | Grenades, balls, dropped loot |
 

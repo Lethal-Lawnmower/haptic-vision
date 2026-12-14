@@ -1,7 +1,7 @@
 # Haptics ideas for accessibility
 
 Brainstormed 2026-12-13 at the user's request, then all built the same day ("build them
-all"). Only 42 has been felt by a person so far: simulated players show that they run and, for
+all"). Only 42, 43 and 44 have been felt by a person so far: simulated players show that they run and, for
 the ones with a goal, that they can be finished. Numbers are for picking by voice. The
 user's own idea is 1.
 
