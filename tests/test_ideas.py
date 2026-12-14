@@ -65,8 +65,8 @@ class Session:
 
 class EveryIdeaTests(unittest.TestCase):
     def test_every_number_is_there_once(self):
-        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 44)))
-        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 43)
+        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 45)))
+        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 44)
 
     def test_shipped_settings_match_the_normal_values(self):
         self.assertEqual(runner.load_config(), runner.load_config(Path("missing.toml")))
@@ -158,6 +158,48 @@ class VineTests(unittest.TestCase):
             session.tick(right=1.0)
             if abs(session.idea.angle) > 0.3:
                 self.assertEqual(session.out.hum.target[2] > 0.5, session.idea.angle > 0)
+
+
+class JuggleTests(unittest.TestCase):
+    def play(self, flick_when, lean=lambda now: 0.0):
+        """flick_when(session) says when to start a quick lift of the front."""
+        session, nose, lift = Session("juggle"), 0.0, 0
+        while not session.finished and session.player.now < 60:
+            if lift == 0 and nose <= 0 and flick_when(session):
+                lift = 8
+            nose = nose + 1.8 if lift else max(0.0, nose - 0.3)
+            lift = max(0, lift - 1)
+            session.tick(nose=nose, lean=lean(session.player.now))
+        return session
+
+    def test_lasts_45_seconds(self):
+        session = self.play(lambda session: False)
+        self.assertTrue(session.finished)
+        self.assertAlmostEqual(session.player.now, 45, delta=1.5)
+
+    def test_flicking_at_the_rush_of_air_keeps_it_up(self):
+        def at_the_rush(session):
+            idea = session.idea
+            return idea.lands is not None and idea.warned and 0 < idea.lands - session.player.now < 0.12
+
+        session = self.play(at_the_rush)
+        self.assertGreater(session.idea.best, 10)
+
+    def test_it_bounces_lower_then_rolls_to_the_side_it_is_leaned(self):
+        for lean, place in ((25.0, 1), (-25.0, -1)):
+            session, heights = Session("juggle"), []
+            for _ in range(900):
+                session.tick(lean=0.0 if session.player.now < 0.05 else lean)
+                if session.idea.lands is not None and (not heights or heights[-1] != session.idea.height):
+                    heights.append(session.idea.height)
+            self.assertEqual(heights, sorted(heights, reverse=True))
+            self.assertGreater(len(heights), 3)
+            self.assertIsNone(session.idea.lands)
+            self.assertGreater(place * session.idea.at, 0.8)
+
+    def test_a_ball_at_rest_can_be_tossed(self):
+        session = self.play(lambda session: session.idea.lands is None and 10 < session.player.now < 10.1)
+        self.assertEqual(session.idea.best, 1)
 
 
 class AimingTests(unittest.TestCase):

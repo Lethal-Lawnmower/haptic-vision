@@ -119,7 +119,7 @@ cover the melody. Each side is limited on its own.
 | Pogo | 0.17 s | 120-290 Hz | 19 a second | Five coil clicks; hops from hand to hand |
 | Jelly | 0.30 s | 60-120 Hz | 6.5 a second | Rocks between the hands, hardly any silence |
 
-- **Rolling** (2026-12-13, not judged yet): one heavy place comes round each turn, so the
+- **Rolling** (user: "that's great"): one heavy place comes round each turn, so the
   beat slows as it does (2.2 to 2.6 turns a second at first). Pitch and strength follow speed, the side
   follows the path with a small sway each turn, and it rocks back and forth to a stop. The
   barrel adds three wooden knocks a turn and light gravel; the jelly is only soft swells.

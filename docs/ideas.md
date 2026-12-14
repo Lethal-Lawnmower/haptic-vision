@@ -72,6 +72,10 @@ Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --fil
     - The rope is rough in the hands: coarse grains for a vine, fine ones for the whip, more of them under load (user, after the first version: "that one's good", add "granularity / rough"). Adjust with `roughness`. The user liked both, so the first version stays as `scene vines-smooth` and `whip-smooth`.
     - The trigger is the grip, and pulls hardest against the finger at the bottom. Leaning with the swing takes you higher.
     - `./haptic-vision scene vines` and `./haptic-vision scene whip` play it by themselves. To play: `./haptic-vision idea vines`; `style = 2` in `ideas.toml` is the whip.
+44. Juggle (asked for 2026-12-13: "juggle / bounce / roll the ball for 45 seconds with gyro too"): the controller is a tray with a rubber ball on it.
+    - Lean and it rolls: a swell each time it turns over, a bump as the valve comes round, a knock at each side.
+    - Flick the front up to toss it, harder for higher. Silence in the air, a rush of air before it lands, then bounces that shrink until it rolls.
+    - Flick at the landing to juggle: each catch in a row starts from a higher note. `./haptic-vision idea juggle`.
 
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.

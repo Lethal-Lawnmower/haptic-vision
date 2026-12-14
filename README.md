@@ -38,7 +38,7 @@ beats and sounds with them, to actual music, and then to motion. The rest is his
 | Triggers | A bow that gets harder to draw, a gun with a trigger wall, a machine gun that kicks |
 | Music | MIDI files, with a different feel for each instrument |
 | Games | [Bejeweled 3](https://github.com/Lethal-Lawnmower/Bejeweled3-Access): gems explode, then land one by one, on the side and at the height where they fall |
-| More ideas | [43 numbered ideas](docs/ideas.md), from lock-on clicks and wall sensing to a marble maze |
+| More ideas | [44 numbered ideas](docs/ideas.md), from lock-on clicks and wall sensing to a marble maze |
 
 The numbered ideas are small demonstrations for games to borrow from. Most have only been tested by simulated players
 so far.

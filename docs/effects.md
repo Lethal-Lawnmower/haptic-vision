@@ -22,6 +22,7 @@ connecting a game is in [making your own](making-your-own.md).
 | Pogo stick | `scene pogo` | Quick hops, pogo attacks, springs along a path |
 | Wobbly jelly | `scene jelly` | Slimes, soft creatures, bouncy castles |
 | Bouncing, then rolling away | `scene jelly-roll`, `barrel-roll` | Barrels, boulders, loose wheels, slimes: which way it went, and when it stops |
+| A ball that follows your hands | `idea juggle` | Ball games, balancing, carrying something that can roll off, juggling |
 | Spring | `texture spring` | Bounce pads, charged jumps |
 | Bouncing ball (liked) | `texture ball` | Grenades, balls, dropped loot |
 
@@ -69,7 +70,7 @@ in the air, the landing.
 | Lockpicking, fishing | `idea lockpick`, `fishing` | Small tasks with tension on the trigger |
 | A song as a band (liked) | `play SONG.mid --volume 1 --band` | Rhythm games, music you can feel |
 
-All 43 are in [ideas.md](ideas.md).
+All 44 are in [ideas.md](ideas.md).
 
 ## Fitting them in naturally
 
