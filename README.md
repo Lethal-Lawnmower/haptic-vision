@@ -46,11 +46,17 @@ beats and sounds with them, to actual music, and then to motion. The rest is his
 The numbered ideas are small demonstrations for games to borrow from. Most have only been tested by simulated players
 so far.
 
-## Proof of concept: a pathfinder you can feel
+## Is this just a tech demo? What is the use case?
 
-I have started building a pathfinder that guides the player through haptics. It is a proof of concept and not part of
-any public project yet, but it already works really well. The [beacon finder](docs/effects.md#finding-things) here shows
-the basic idea: the hand that pulses is the way to turn, and faster means closer.
+The effects here are demonstrations, but the use is real: playing a game by touch when you cannot see the screen.
+
+For example, I am building a pathfinder that guides the player through a game with haptics. It is an early beta and not
+part of any public project yet, but it already works really well as a proof of concept. The
+[beacon finder](docs/effects.md#finding-things) here shows the basic idea: the hand that pulses is the way to turn, and
+faster means closer.
+
+You can already feel a released example in [Bejeweled 3 Access](https://github.com/Lethal-Lawnmower/Bejeweled3-Access),
+where gems explode and land in your hands.
 
 ## Getting started
 

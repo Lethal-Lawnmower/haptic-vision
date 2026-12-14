@@ -31,7 +31,7 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 ## Decisions
 
 - **Starting points (user, 2026-12-13):** the effects are examples of ways vibration could be used, for people to make their own; never present them as the only ones to use.
-- **Pathfinder (reported by the user, 2026-12-13):** a haptic pathfinder exists as a proof of concept in a project that is not public; they say it works really well. Not tested here.
+- **Pathfinder (reported by the user, 2026-12-13):** a haptic pathfinder exists as an early beta, a proof of concept in a project that is not public. It is mentioned to answer "this is a tech demo, what is the use case?"; they say it works really well. Not tested here.
 
 - **Purpose (user, 2026-12-13):** this is a collection of effects and ideas for using vibration naturally in games, not a game for people to test. [effects.md](effects.md) is the way in.
 

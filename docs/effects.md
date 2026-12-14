@@ -63,7 +63,7 @@ in the air, the landing.
 | Rail | `idea rail` | Staying on a path: silence means you are on it |
 | Doorway | `idea doorway` | An opening in a wall you are following |
 | Cliff edge | `idea cliff` | The ground goes silent on the side of the drop |
-| Pathfinding | Not released yet | A proof of concept in an unreleased project guides the player along a route by touch; its author says it works really well |
+| Pathfinding | Not released yet | An early beta in an unreleased project guides the player along a route by touch; its author says it works really well |
 | Echoes | `idea sonar` | How near things are around you |
 
 ## Puzzles, menus and music
