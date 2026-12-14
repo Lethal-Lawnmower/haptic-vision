@@ -3,7 +3,8 @@
 Alpha. Feel music, textures, places and game events through a controller, as a step
 toward haptics for accessibility. It uses the motors, triggers and motion sensor of a
 PS5 DualSense connected by USB, and plays music on a Nintendo Switch 2 Pro Controller.
-Linux only; the DualSense also needs PipeWire.
+This program is for Linux, with PipeWire for the DualSense. For Windows games there is a small library in
+[native/](native/README.md), not yet tested on Windows.
 
 The app uses whichever controller is plugged in. With both connected, put
 `--controller switch2` or `--controller dualsense` before the command. The

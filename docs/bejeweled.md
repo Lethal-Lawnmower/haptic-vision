@@ -15,5 +15,5 @@
 | Wrong swap | Two dull falling notes |
 
 Strengths are under `[bejeweled]` in `haptics.toml`. The mod sends the events; its messages are
-listed in the mod's `src/mod/haptics.cpp`. Offline tests pass. How it feels, and whether the motors
-work while Steam is open, is not confirmed yet. (Steam Input shows an empty configuration for this game.)
+listed in the mod's `src/mod/haptics.cpp`. Offline tests pass. The user played it
+with Steam open and said the haptics were "great" (2026-12-13). (Steam Input shows an empty configuration for this game.)

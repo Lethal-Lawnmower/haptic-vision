@@ -16,20 +16,23 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 
 ## In progress
 
-- **Bejeweled 3** ([bejeweled.md](bejeweled.md)): the mod runs in the game under Proton and its first board message arrived here. Not confirmed: that the motors work while Steam is open, the timing, and how it feels. The mod version that sends these messages is not released.
+- **Windows library** ([native/](../native/README.md), 2026-12-13): plays on a real DualSense under Wine; not run on Windows. A friend of the user is connecting Schedule 1.
+- **Bejeweled 3 without this program:** the next version of the mod plays the same effects itself. The user tried it: "absolute peak".
+- **Bejeweled 3** ([bejeweled.md](bejeweled.md)): the mod runs in the game under Proton and its first board message arrived here. The user played it with Steam open and said the haptics were "great" (2026-12-13), so the motors do work while Steam runs this game. Special gems and long chains were not reported on separately. The mod version that sends these messages is not released.
 
 ## Known problems
 
 - `--clean` can mistake a bass part for drums in some MIDI files.
-- Linux only: the DualSense sound, trigger and motion code uses PipeWire, ALSA and hidraw. A Windows version is wanted but not started.
+- Linux only: the DualSense sound, trigger and motion code uses PipeWire, ALSA and hidraw. For Windows games, see [native/](../native/README.md).
 - DualSense over Bluetooth is not supported.
 
 ## Decisions
 
 - 2026-12-13, user: license GPL 3, the same as their other mods (version 3 only). Put the project on GitHub, leaving out all MIDI files and copyrighted material. It starts as a private repository; making it public is a separate decision.
 
+- 2026-12-13, user: Bejeweled 3 Access releases controller support first (0.2.2 beta 1); haptics wait for its next release. So this repository stays private for now.
+
 ## Next
 
-1. Confirm the Bejeweled haptics by feel, then adjust `[bejeweled]` in `haptics.toml`.
-2. Decide when to make the repository public; that must come before a mod release that mentions it.
-3. Windows support.
+1. Decide when to make the repository public; that must come before a mod release that mentions it.
+2. Have someone run `native/` on real Windows.

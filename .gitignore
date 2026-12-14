@@ -13,3 +13,8 @@ IDEA.md
 docs/landmarks.md
 tools/remote_play_monitor.py
 *.zip
+
+# Built libraries.
+native/build/
+native/csharp/bin/
+native/csharp/obj/

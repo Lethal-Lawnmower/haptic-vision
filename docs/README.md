@@ -6,4 +6,5 @@
 - [haptics-guide.md](haptics-guide.md): recipes for songs, motions and ground textures.
 - [ideas.md](ideas.md): the 42 numbered ideas, how to try them, and their limits.
 - [making-your-own.md](making-your-own.md): how to make new effects and ideas, and connect them to a game.
+- [../native/README.md](../native/README.md): the Windows library for game mods (C, C++, C#).
 - [bejeweled.md](bejeweled.md): Bejeweled 3 haptics through the Bejeweled 3 Access mod.
