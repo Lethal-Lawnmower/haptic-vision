@@ -65,8 +65,8 @@ class Session:
 
 class EveryIdeaTests(unittest.TestCase):
     def test_every_number_is_there_once(self):
-        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 46)))
-        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 45)
+        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 51)))
+        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 50)
 
     def test_shipped_settings_match_the_normal_values(self):
         self.assertEqual(runner.load_config(), runner.load_config(Path("missing.toml")))
@@ -98,6 +98,86 @@ class EveryIdeaTests(unittest.TestCase):
             out.drone(80 + number, 0.8 if number % 20 < 10 else 0, 0.1 if number % 14 < 7 else 0.9, wobble=number % 5)
             blocks.append(out.hum.block(240))
         self.assertLess(numpy.abs(numpy.diff(numpy.concatenate(blocks), axis=0)).max(), 0.06)
+
+
+class MaterialTests(unittest.TestCase):
+    """Things that answer to the hands: silent when left alone, and different from each other when moved."""
+
+    def settle(self, which, name="spring"):
+        session = Session(name, kind_seconds=60)
+        for _ in range(which):
+            session.tick(["right"])
+        for _ in range(50):
+            session.tick()
+        session.felt.clear()
+        return session
+
+    def swings(self, which):
+        """Strength over time after a squeeze is suddenly let go."""
+        session, levels = self.settle(which), []
+        for number in range(30):
+            session.tick(right=min(0.8, number / 30))
+        for _ in range(400):  # until the squeeze itself has stopped ringing
+            session.tick(right=0.8)
+        self.assertEqual(session.out.hum.target[1], 0, "holding a squeeze is silent")
+        for _ in range(300):
+            session.tick()
+            levels.append(session.out.hum.target[1])
+        return numpy.array(levels)
+
+    def test_springs_ring_as_long_as_they_should(self):
+        lasts = [numpy.flatnonzero(self.swings(which))[-1] for which in range(5)]
+        rod, rubber, coil, jelly, ruler = lasts
+        self.assertLess(rubber, 40)
+        self.assertGreater(min(coil, jelly, ruler), 2 * rubber)
+        self.assertLess(rod, coil)
+
+    def test_a_flick_swings_to_both_hands(self):
+        session, heading, sides = self.settle(3), 0.0, []
+        for number in range(200):
+            heading += 3.0 if number < 12 else 0
+            session.tick(heading=heading)
+            sides.append(session.out.hum.target[2])
+        self.assertLess(min(sides), 0.3)
+        self.assertGreater(max(sides), 0.7)
+
+    def test_pressing(self):
+        counts = []
+        for which in range(5):
+            session = self.settle(which, "press")
+            for number in range(150):
+                session.tick(right=number / 150)
+            counts.append(len(session.felt))
+        ratchet, foam, leather, wrap, stick = counts
+        self.assertEqual((ratchet, wrap), (11, 12))  # a bubble is a tick and a thump
+        self.assertGreater(foam, leather)
+        self.assertEqual(session.lock, triggers.OFF, "the broken stick gives way")
+
+    def test_loose_parts_knock_where_they_land(self):
+        for lean in (40, -40):
+            session = self.settle(0, "rattle")
+            for number in range(150):
+                session.tick(lean=lean * min(1, number / 50))
+            self.assertEqual(side_of(session.felt[-1]), 1 if lean > 0 else -1)
+
+    def test_a_lid_sticks_then_opens(self):
+        session, heading = self.settle(0, "slip"), 0.0
+        for number in range(400):
+            heading += 0.3
+            session.tick(heading=heading)
+            if heading < 9:
+                self.assertFalse(session.felt)
+        self.assertIn("It is open", session.notes)
+        self.assertLess(len(session.felt), 15)
+
+    def test_a_tug_is_lopsided_but_pushes_nowhere_on_average(self):
+        session = self.settle(0, "tug")
+        while not session.felt:
+            session.tick()
+        wave = session.felt[0]
+        self.assertAlmostEqual(float(wave.mean()), 0, places=3)
+        steps = numpy.diff(wave[:, 0])
+        self.assertGreater(steps.max(), 3 * -steps.min())
 
 
 class VineTests(unittest.TestCase):

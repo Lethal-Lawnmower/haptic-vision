@@ -166,7 +166,7 @@ const typename List::value_type* Named(const List& list, const char* name) {
 
 }  // namespace
 
-int hv_version(void) { return 200; }
+int hv_version(void) { return 300; }
 
 void hv_start(void) {
     Safely([] {

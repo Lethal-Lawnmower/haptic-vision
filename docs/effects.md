@@ -75,7 +75,7 @@ in the air, the landing.
 | Lockpicking, fishing | `idea lockpick`, `fishing` | Small tasks with tension on the trigger |
 | A song as a band (liked) | `play SONG.mid --volume 1 --band` | Rhythm games, music you can feel |
 
-All 45 are in [ideas.md](ideas.md).
+All 50 are in [ideas.md](ideas.md).
 
 ## Fitting them in naturally
 

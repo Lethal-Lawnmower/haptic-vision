@@ -104,11 +104,13 @@ def settle(heading: Heading, controls, haptics, seconds: float) -> bool:
     return True
 
 
-def run(kind, path: Path = CONFIG, options: dict | None = None) -> None:
+def run(kind, path: Path = CONFIG, options: dict | None = None, speech=None) -> None:
     config = load_config(path)  # before touching the controller, so mistakes are reported first
     general = config["general"]
     idea = kind(config.get(kind.name, {}), numpy.random.default_rng(), options)
     print(f"{kind.number}, {kind.name}: {kind.summary}\n{kind.how}", flush=True)
+    if speech:
+        speech.say(f"{kind.name}. {kind.how} Hold still for a moment to start.", wait=True)
     sound = LiveSound(general["sound"]) if general["sound"] else contextlib.nullcontext()
     with LiveHaptics() as haptics, sound as heard, triggers.Triggers() as controls:
         controls.set(triggers.OFF)
@@ -141,6 +143,8 @@ def run(kind, path: Path = CONFIG, options: dict | None = None) -> None:
                 started, finished = True, False
             else:
                 finished = idea.step(player, out)
+            if speech and out.notes:
+                speech.say(". ".join(out.notes))
             deliver(out, haptics, heard, controls, general["haptics"])
             if finished or "options" in player.pressed:
                 break

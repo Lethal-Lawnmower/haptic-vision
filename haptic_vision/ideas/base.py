@@ -41,6 +41,7 @@ class Hum:
 
     def __init__(self, octave: float = 1.0):
         self.octave = octave
+        self.quick = 0.2  # how much of a change happens in one block; more follows faster swings
         self.target = (150.0, 0.0, 0.5, 0.0)  # Hz, strength, side, wobbles a second
         self._current = numpy.array(self.target)
         self._phase = self._wobble = 0.0
@@ -49,7 +50,7 @@ class Hum:
         self.target = (float(hz), float(strength), float(where), float(wobble))
 
     def block(self, count: int):
-        after = self._current + 0.2 * (numpy.array(self.target) - self._current)
+        after = self._current + self.quick * (numpy.array(self.target) - self._current)
         hz, strength, where, wobble = (numpy.linspace(a, b, count) for a, b in zip(self._current, after))
         self._current = after
         phase = self._phase + 2 * numpy.pi * numpy.cumsum(hz * self.octave) / SAMPLE_RATE

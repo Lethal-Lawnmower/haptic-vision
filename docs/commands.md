@@ -117,7 +117,7 @@ unlocks; pull it. Adjust it under `[finder]` in `haptics.toml`.
 
 ## The numbered ideas (DualSense)
 
-`./haptic-vision ideas` lists 45 small things to try, from lock-on clicks to a marble maze.
+`./haptic-vision ideas` lists 50 small things to try, from lock-on clicks to a marble maze.
 `./haptic-vision idea 35` starts one; hold the controller still for a moment first. The options
 button stops it. Adjust them in `ideas.toml`. Details: [the ideas](ideas.md).
 To make your own or connect a game: [making your own](making-your-own.md).

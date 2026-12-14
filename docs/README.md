@@ -6,7 +6,7 @@
 - [protocol.md](protocol.md): how the controller is driven over USB, with the evidence for each fact.
 - [dualsense-haptics-research.md](dualsense-haptics-research.md): how others drive DualSense haptics, licences, and what touch research suggests for accessibility.
 - [haptics-guide.md](haptics-guide.md): recipes for songs, motions and ground textures.
-- [ideas.md](ideas.md): the 45 numbered ideas, how to try them, and their limits.
+- [ideas.md](ideas.md): the 50 numbered ideas, how to try them, and their limits.
 - [making-your-own.md](making-your-own.md): how to make new effects and ideas, and connect them to a game.
 - [../native/README.md](../native/README.md): the library for games and mods on Windows and Linux (C, C++, C#).
 - [../native/guide.md](../native/guide.md): how to use it, every ready-made effect, and how to build it.

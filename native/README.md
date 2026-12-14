@@ -11,15 +11,16 @@ same functions on both. Players install nothing else.
 
 For a Windows game running through Proton, use the Windows file.
 
-**What you can do:** play 37 ready-made effects; start 21 lasting ones (gravel, engine, rain, rope and so on) and steer
+**What you can do:** play 51 ready-made effects; start 31 lasting ones (gravel, engine, rain, rope and so on) and steer
 them while they play; build your own from tone, grit, air and knocks; play your own samples or `.wav` files; make the
 vibration yourself in a callback; set the triggers' resistance; read the buttons, touchpad and movement.
 
-**State, 2026-12-14 (0.2.0):**
+**State, 2026-12-14 (0.3.0):**
 - Linux: tested without a controller (`tests/test_native.py`) and played on a real DualSense, from C and C#.
 - Windows: both files played on a real DualSense under Wine on Linux. **Not run on Windows itself yet.**
 - The triggers accept their effects, and the bytes equal those of the Python version, which was felt. Nobody has
-  felt them through this library yet, nor most of the effects.
+  felt them through this library yet. The 24 spring, press, rattle and slip textures were played on a
+  controller through it and judged good; most other effects were only felt in the Python version.
 - Not used in a finished game yet.
 
 ## Try it first

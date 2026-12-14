@@ -24,6 +24,14 @@ Last updated 2026-12-14. Alpha. This is the public summary; the full working log
 
 ## In progress
 
+- **Ideas 46 to 50** ([ideas.md](ideas.md), 2026-12-14): simulated springs, things to press, loose parts, stick and slip,
+  and a tugging experiment. The user tried them: "these are all feelings and textures that I wanted", for
+  the vibration itself rather than the motion control. Whether the tug felt like a pull was not said. Their textures are
+  now in the game library's source as 14 one-time and 10 lasting effects; the user felt all 24
+  through the library: "they're great". Released as 0.3.0 (pre-release) the same day, approved by the user.
+- **Spoken names** (2026-12-14, asked for by the user): `idea NAME --speak` uses Prism (`speech.py`). Prism is not
+  included; a local copy of its Linux library is needed. Checked: it reached the user's screen reader and reported success.
+
 - **Library for games, 0.2.0** ([native/](../native/README.md), 2026-12-14; the user asked for Windows and Linux, with as much
   control for developers as possible). Released as a pre-release the same day, approved by the user, who will try it.
   - Linux and, under Wine, both Windows files played softly on a real DualSense. Recordings show sound only in the

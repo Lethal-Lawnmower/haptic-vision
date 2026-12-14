@@ -81,6 +81,21 @@ Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --fil
     - Tosses land differently too: high off metal and boards, dead in mud.
     - The ground changes every 9 seconds, or choose with left and right on the D-pad. `./haptic-vision idea terrain`, or `./haptic-vision scene terrains` to just feel it.
 
+### Stiff, springy, loose and wobbly (2026-12-14)
+The user felt that a few textures were still missing, some stiffer and some "more springier, loose, wobbly". These are
+small simulations (`ideas/materials.py`), not recordings: they are only felt when the hands move them. Each goes through
+several kinds by itself; left and right on the D-pad choose one, and then it stays. The user tried all five (2026-12-14): "these are all feelings and textures that I wanted", and it
+is the vibration and texture itself they want, not the motion control. So the textures are also in the
+[game library](../native/guide.md) as plain effects that need no motion.
+
+46. Spring: squeeze and let go, or flick. Steel rod (short, high ring), hard rubber (one dull push back), coil spring (clicking coils, long ring), jelly (slow, sags, crosses the hands), floppy ruler (fast flutter).
+47. Press: ticks tied to how far the trigger moves, not to time. Ratchet, foam, stiff leather, bubble wrap, and a dry stick that snaps.
+48. Rattle: shake or lean. A heavy bolt, five marbles, a box of matches, a loose hinge. Each knock is on the side it happens.
+49. Slip: turn it flat, like a lying steering wheel. It grips, strains and lets go: jar lid (comes free after about 75 degrees), rusty hinge, rubber band, finger on wet glass.
+50. Tug: an experiment. Lopsided vibration (quick stroke one way, slow return) that may feel like a pull or a twist. Known from research devices; whether a DualSense can do it is unknown.
+
+Try all five with spoken names: `./haptic-vision idea spring press rattle slip tug --speak`. Options skips to the next.
+
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.
 - Silence is a signal. Reward being right with quiet, not more buzzing.

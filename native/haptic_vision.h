@@ -30,7 +30,7 @@ extern "C" {
 
 /* ---- Starting and stopping ------------------------------------------------------------------------------- */
 
-/* 200 for this version, 0.2.0. A library without this function is 0.1. */
+/* 300 for this version, 0.3.0. A library without this function is 0.1. */
 HV_API int HV_CALL hv_version(void);
 /* Call once when the game starts. The controller may be plugged in later, or again. */
 HV_API void HV_CALL hv_start(void);

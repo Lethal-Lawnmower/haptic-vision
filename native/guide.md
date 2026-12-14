@@ -110,6 +110,20 @@ They are starting points. `hv_effect(name, strength, side)`:
 - `swoosh-left`: and from right to left
 - `swish-right`: a quick swing, as of a sword, to the right
 - `swish-left`: and to the left
+- `spring-steel`: a steel rod let go: a short, high ring
+- `spring-rubber`: hard rubber let go: one dull push back
+- `spring-coil`: a coil spring let go: a long, climbing ring
+- `spring-jelly`: jelly let go: slow and sagging
+- `spring-ruler`: a floppy ruler let go: a fast flutter
+- `wobble-coil`: a coil spring swinging from hand to hand
+- `wobble-jelly`: jelly wobbling from hand to hand
+- `wobble-ruler`: a floppy ruler fluttering from hand to hand
+- `bubble-pop`: one bubble of bubble wrap
+- `stick-snap`: a dry stick bends, creaks and snaps
+- `jar-open`: a tight jar lid sticks three times, then opens
+- `rubber-band`: a rubber band stretches and slips off
+- `tug-a`: an experiment: vibration that may feel like a pull one way
+- `tug-b`: and the other way
 - `creak`: a rope or a door under load
 - `scoop`: one dig through sand
 - `explosion`: a blast with debris
@@ -138,6 +152,16 @@ They are starting points. `hv_effect(name, strength, side)`:
 - `mud`: through thick mud
 - `water`: through shallow water
 - `rope`: rough rope sliding through the hands
+- `ratchet`: a ratchet turning: even, crisp ticks
+- `foam`: squeezing foam: many tiny soft grains
+- `leather`: bending stiff leather: uneven creaks
+- `stick`: bending a dry stick, before it snaps
+- `rusty-hinge`: a rusty hinge: it sticks and slips
+- `wet-glass`: a finger squeaking over wet glass
+- `bolt`: a heavy bolt thrown about in a box
+- `marbles`: marbles shaken in a box
+- `matches`: a box of matches shaken
+- `loose-hinge`: something with too much play, rattling
 - `rain`: rain on the hands
 - `wind`: wind: amount is the gust
 - `engine`: a car engine: amount goes from idling to full speed

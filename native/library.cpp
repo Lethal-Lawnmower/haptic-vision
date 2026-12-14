@@ -225,6 +225,63 @@ Effect Notes(const std::vector<double>& pitches, double fade, double gap) {
     return Layered(parts);
 }
 
+// The springs of haptic_vision/ideas/materials.py, let go after a squeeze or swung from hand to hand.
+struct Wobbly { double swings, damping, hz, stretch; };
+constexpr Wobbly kSteelRod{16, 0.10, 270, 0.05}, kHardRubber{8, 0.30, 105, 0.5}, kCoilSpring{5.5, 0.05, 140, 0.9},
+    kJelly{3.2, 0.08, 78, -0.35}, kRuler{10, 0.035, 95, -0.5};
+
+Effect LetGo(const Wobbly& thing, bool across) {
+    const double quick = kTurn * thing.swings, fade = 1 / (thing.damping * quick), seconds = std::min(2.5, 4 * fade);
+    const auto bend = [=](double t) {  // released from a squeeze, or set swinging from the middle
+        return std::exp(-t / fade) * (across ? std::sin(quick * t) : std::cos(quick * t));
+    };
+    const auto strength = [=](double t) {
+        const double energy = std::exp(-t / fade);
+        return std::min(1.0, 1.3 * std::pow(energy, 0.8)) * (0.45 + 0.55 * std::fabs(bend(t)) / energy) * Rise(t, 0.004) * Rise(seconds - t, 0.05);
+    };
+    const auto hz = [=](double t) { return thing.hz * std::exp2(thing.stretch * (across ? 0.5 * std::fabs(bend(t)) : 0.8 * bend(t))); };
+    Mono out = Glide(seconds, hz, strength);
+    return across ? Across(std::move(out), [=](double t) { return 0.5 + 0.48 * bend(t); }) : Both(std::move(out));
+}
+
+// A stroke one way and a slow return. Skin notices the quick part, so it can feel like a pull.
+Effect Tugging(double way) {
+    return Both(Curve(0.6, [way](double t) {
+        double sum = 0;
+        for (int n = 1; n <= 8; ++n) sum += std::sin(n * kTurn * 45 * t) / n;
+        return way * sum * Rise(t, 0.03) * Rise(0.6 - t, 0.03);
+    }), 0.8);
+}
+
+Effect SnapStick(Random* random) {
+    Mono out;
+    double when = 0;
+    for (int creak = 0; creak < 7; ++creak, when += Pick(random, 0.03, 0.09))
+        Add(&out, Struck({{Pick(random, 260, 400), 0.15 + 0.04 * creak, 0.004}}, 0.03), when);
+    Add(&out, Struck({{330, 1.0, 0.012}, {120, 1.0, 0.03}}, 0.2), when + 0.05);
+    for (int splinter = 0; splinter < 3; ++splinter) Add(&out, Struck({{380, 0.4 * std::pow(0.7, splinter), 0.004}}, 0.03), when + 0.08 + 0.04 * splinter);
+    return Both(std::move(out));
+}
+
+Effect OpenJar(Random* random) {  // three stuck turns, then it comes free
+    Mono out;
+    double when = 0;
+    for (int turn = 0; turn < 3; ++turn) {
+        const double seconds = Pick(random, 0.35, 0.5);
+        Add(&out, Glide(seconds, [=](double t) { return 62 + 70 * t / seconds; }, [=](double t) { return 0.35 * std::pow(t / seconds, 1.5) * Rise(seconds - t, 0.01); }), when);
+        when += seconds;
+        Add(&out, Struck({{Pick(random, 95, 115), 0.9, 0.03}}, 0.2), when);
+    }
+    Add(&out, Struck({{80, 1.0, 0.06}, {150, 0.5, 0.03}}, 0.4), when + 0.03);
+    return Both(std::move(out));
+}
+
+Effect RubberBand(Random*) {  // stretched, then it slips off
+    Mono out = Glide(0.6, [](double t) { return 62 + 115 * t; }, [](double t) { return 0.6 * std::pow(t / 0.6, 1.5) * Rise(0.6 - t, 0.005); });
+    Add(&out, Struck({{88, 1.0, 0.06}, {300, 0.6, 0.008}}, 0.4), 0.6);
+    return Both(std::move(out));
+}
+
 Effect Beat(double space, double hz) { return Layered({Tap(hz, 0.035, 1), After(space, Tap(hz, 0.035, 0.7))}); }
 
 }  // namespace
@@ -256,6 +313,20 @@ const std::vector<OneTime>& OneTimes() {
         {"swoosh-left", "and from right to left", [](Random* r) { return Swoosh(false, 0.9, r); }},
         {"swish-right", "a quick swing, as of a sword, to the right", [](Random* r) { return Swoosh(true, 0.4, r); }},
         {"swish-left", "and to the left", [](Random* r) { return Swoosh(false, 0.4, r); }},
+        {"spring-steel", "a steel rod let go: a short, high ring", [](Random*) { return LetGo(kSteelRod, false); }},
+        {"spring-rubber", "hard rubber let go: one dull push back", [](Random*) { return LetGo(kHardRubber, false); }},
+        {"spring-coil", "a coil spring let go: a long, climbing ring", [](Random*) { return LetGo(kCoilSpring, false); }},
+        {"spring-jelly", "jelly let go: slow and sagging", [](Random*) { return LetGo(kJelly, false); }},
+        {"spring-ruler", "a floppy ruler let go: a fast flutter", [](Random*) { return LetGo(kRuler, false); }},
+        {"wobble-coil", "a coil spring swinging from hand to hand", [](Random*) { return LetGo(kCoilSpring, true); }},
+        {"wobble-jelly", "jelly wobbling from hand to hand", [](Random*) { return LetGo(kJelly, true); }},
+        {"wobble-ruler", "a floppy ruler fluttering from hand to hand", [](Random*) { return LetGo(kRuler, true); }},
+        {"bubble-pop", "one bubble of bubble wrap", [](Random* r) { return Both(Struck({{Pick(r, 240, 300), 0.95, 0.006}, {105, 0.8, 0.02}}, 0.12)); }},
+        {"stick-snap", "a dry stick bends, creaks and snaps", SnapStick},
+        {"jar-open", "a tight jar lid sticks three times, then opens", OpenJar},
+        {"rubber-band", "a rubber band stretches and slips off", RubberBand},
+        {"tug-a", "an experiment: vibration that may feel like a pull one way", [](Random*) { return Tugging(1); }},
+        {"tug-b", "and the other way", [](Random*) { return Tugging(-1); }},
         {"creak", "a rope or a door under load", Creak},
         {"scoop", "one dig through sand", Scoop},
         {"explosion", "a blast with debris", Explosion},
@@ -288,6 +359,17 @@ const std::vector<Lasting>& Lastings() {
         {"mud", "through thick mud", {{HV_TONE, 0.3}, {HV_TONE_HZ, 70}, {HV_KNOCK, 0.7}, {HV_KNOCK_HZ, 90}, {HV_KNOCK_FADE, 0.035}, {HV_KNOCK_RATE, 9}, {HV_KNOCK_UNEVEN, 0.6}, {HV_KNOCK_RANDOM, 1}}},
         {"water", "through shallow water", {{HV_AIR, 0.5}, {HV_AIR_HZ, 190}, {HV_AIR_BREADTH, 60}, {HV_GRIT, 0.6}, {HV_GRIT_DENSITY, 55}, {HV_GRIT_LOW_HZ, 190}, {HV_GRIT_HIGH_HZ, 420}, {HV_GRIT_SHORT, 0.012}, {HV_GRIT_LONG, 0.030}}},
         {"rope", "rough rope sliding through the hands", {{HV_GRIT, 0.8}, {HV_GRIT_DENSITY, 230}, {HV_GRIT_LOW_HZ, 85}, {HV_GRIT_HIGH_HZ, 320}, {HV_GRIT_SHORT, 0.004}, {HV_GRIT_LONG, 0.013}}},
+        // Things pressed, bent, turned or shaken: amount is how fast.
+        {"ratchet", "a ratchet turning: even, crisp ticks", {{HV_KNOCK, 0.85}, {HV_KNOCK_HZ, 325}, {HV_KNOCK_FADE, 0.005}, {HV_KNOCK_RATE, 28}}},
+        {"foam", "squeezing foam: many tiny soft grains", {{HV_GRIT, 0.45}, {HV_GRIT_DENSITY, 170}, {HV_GRIT_LOW_HZ, 100}, {HV_GRIT_HIGH_HZ, 210}, {HV_GRIT_SHORT, 0.005}, {HV_GRIT_LONG, 0.007}}},
+        {"leather", "bending stiff leather: uneven creaks", {{HV_KNOCK, 0.7}, {HV_KNOCK_HZ, 160}, {HV_KNOCK_FADE, 0.007}, {HV_KNOCK_RATE, 60}, {HV_KNOCK_UNEVEN, 0.7}, {HV_KNOCK_RANDOM, 1}}},
+        {"stick", "bending a dry stick, before it snaps", {{HV_KNOCK, 0.6}, {HV_KNOCK_HZ, 310}, {HV_KNOCK_FADE, 0.004}, {HV_KNOCK_RATE, 24}, {HV_KNOCK_UNEVEN, 0.6}, {HV_KNOCK_RANDOM, 0.8}}},
+        {"rusty-hinge", "a rusty hinge: it sticks and slips", {{HV_TONE, 0.12}, {HV_TONE_HZ, 85}, {HV_KNOCK, 0.8}, {HV_KNOCK_HZ, 190}, {HV_KNOCK_FADE, 0.010}, {HV_KNOCK_RATE, 32}, {HV_KNOCK_UNEVEN, 0.3}, {HV_KNOCK_RANDOM, 0.4}}},
+        {"wet-glass", "a finger squeaking over wet glass", {{HV_KNOCK, 0.5}, {HV_KNOCK_HZ, 290}, {HV_KNOCK_FADE, 0.005}, {HV_KNOCK_RATE, 95}, {HV_KNOCK_UNEVEN, 0.25}, {HV_KNOCK_RANDOM, 0.3}}},
+        {"bolt", "a heavy bolt thrown about in a box", {{HV_KNOCK, 0.9}, {HV_KNOCK_HZ, 120}, {HV_KNOCK_FADE, 0.030}, {HV_KNOCK_RATE, 8}, {HV_KNOCK_UNEVEN, 0.6}, {HV_KNOCK_RANDOM, 0.5}}},
+        {"marbles", "marbles shaken in a box", {{HV_KNOCK, 0.7}, {HV_KNOCK_HZ, 235}, {HV_KNOCK_FADE, 0.012}, {HV_KNOCK_RATE, 28}, {HV_KNOCK_UNEVEN, 0.8}, {HV_KNOCK_RANDOM, 1}}},
+        {"matches", "a box of matches shaken", {{HV_GRIT, 0.7}, {HV_GRIT_DENSITY, 130}, {HV_GRIT_LOW_HZ, 295}, {HV_GRIT_HIGH_HZ, 345}, {HV_GRIT_SHORT, 0.003}, {HV_GRIT_LONG, 0.005}}},
+        {"loose-hinge", "something with too much play, rattling", {{HV_KNOCK, 0.85}, {HV_KNOCK_HZ, 185}, {HV_KNOCK_FADE, 0.010}, {HV_KNOCK_RATE, 14}, {HV_KNOCK_UNEVEN, 0.5}, {HV_KNOCK_RANDOM, 0.4}}},
         // Weather: amount is how hard.
         {"rain", "rain on the hands", {{HV_GRIT, 0.6}, {HV_GRIT_DENSITY, 220}, {HV_GRIT_LOW_HZ, 190}, {HV_GRIT_HIGH_HZ, 420}, {HV_GRIT_SHORT, 0.002}, {HV_GRIT_LONG, 0.005}}},
         {"wind", "wind: amount is the gust", {{HV_AIR, 1}, {HV_AIR_HZ, 280}, {HV_AIR_BREADTH, 18}, {HV_RISE, 1.6}}},

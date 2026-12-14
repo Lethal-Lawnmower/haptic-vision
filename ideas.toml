@@ -255,3 +255,29 @@ bounce = 0.55  # how much height each bounce keeps, 0.1 to 0.85
 toss_speed = 70.0  # degrees a second that counts as a toss, 25 to 300
 air_seconds = 1.1  # how long the highest toss stays up, 0.5 to 3
 rolling = 0.7  # strength of the ball rolling, 0 to 1
+
+[spring]
+# Idea 46. One simulated spring as five materials: steel rod, hard rubber, coil spring, jelly and a floppy ruler.
+kind_seconds = 12.0  # how long each kind lasts, 4 to 60
+strength = 0.9  # strength of the effect, 0.1 to 1
+
+[press]
+# Idea 47. Five things to squeeze: a ratchet, foam, stiff leather, bubble wrap, and a dry stick that snaps.
+kind_seconds = 12.0  # how long each kind lasts, 4 to 60
+strength = 0.9  # strength of the effect, 0.1 to 1
+
+[rattle]
+# Idea 48. Loose parts in a box: a heavy bolt, marbles, matches, and a hinge with too much play.
+kind_seconds = 12.0  # how long each kind lasts, 4 to 60
+strength = 0.9  # strength of the effect, 0.1 to 1
+
+[slip]
+# Idea 49. Things that grip, strain and suddenly let go: a jar lid, a rusty hinge, a rubber band, wet glass.
+kind_seconds = 12.0  # how long each kind lasts, 4 to 60
+strength = 0.9  # strength of the effect, 0.1 to 1
+
+[tug]
+# Idea 50. An experiment: lopsided vibration that may feel like a pull to one side, or like a twist.
+kind_seconds = 6.0  # how long each kind lasts, 4 to 60
+strength = 0.9  # strength of the effect, 0.1 to 1
+pulses = 45.0  # strokes a second, 20 to 90

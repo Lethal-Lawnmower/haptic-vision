@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import band, cleanup, dualsense, feel, music, player, protocol, sound, textures, headset, instruments, scenes, trigger_demo, settings, finder, ideas, bejeweled, motors, steam_controller
+from . import band, cleanup, dualsense, feel, music, player, protocol, sound, textures, headset, instruments, scenes, trigger_demo, settings, finder, ideas, bejeweled, motors, speech, steam_controller
 from .ideas import runner
 from .controller import Controller, ControllerError, find_device, processes_holding
 
@@ -283,9 +283,9 @@ def command_ideas(args) -> None:
 
 
 def command_idea(args) -> None:
-    kind = ideas.find(args.name)
-    if kind is None:
-        raise ControllerError(f"No idea called '{args.name}'. './haptic-vision ideas' lists them all.")
+    kinds = [ideas.find(name) for name in args.name]
+    if None in kinds:
+        raise ControllerError(f"No idea called '{args.name[kinds.index(None)]}'. './haptic-vision ideas' lists them all.")
     if args.config and not args.config.exists():
         raise ControllerError(f"There is no settings file called {args.config}.")
     if args.file and not args.file.is_file():
@@ -300,7 +300,11 @@ def command_idea(args) -> None:
             options["notes"] = music.load_midi(str(path)) if midi else music.parse_song(path.read_text())
         except (ValueError, OSError, EOFError) as error:
             raise ControllerError(f"Could not read {path.name}: {error}") from error
-    runner.run(kind, args.config or runner.CONFIG, options)
+    speaker = speech.Speech() if args.speak else None
+    for kind in kinds:
+        runner.run(kind, args.config or runner.CONFIG, options, speaker)
+    if speaker:
+        speaker.say("All done.", wait=True)
 
 
 def command_steam_test(args) -> None:
@@ -360,7 +364,8 @@ def build_parser() -> argparse.ArgumentParser:
     listing = commands.add_parser("ideas", help="list the numbered ideas")
     listing.set_defaults(run=command_ideas)
     idea = commands.add_parser("idea", help="try one of the numbered ideas on the DualSense")
-    idea.add_argument("name", help="its number or name, from 'ideas'")
+    idea.add_argument("name", nargs="+", help="its number or name, from 'ideas'; several play one after another")
+    idea.add_argument("--speak", action="store_true", help="say what is coming, through Prism (see speech.py)")
     idea.add_argument("--config", type=Path, help="settings file (default ideas.toml)")
     idea.add_argument("--text", help="message: the words to send")
     idea.add_argument("--file", type=Path, help="voices and film: a sound or film file of yours")
