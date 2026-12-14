@@ -66,6 +66,11 @@ Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --fil
 42. Gems (asked for 2026-12-13: "things stacking / falling, like Bejeweled"): match three and they explode into shards; the gems above fall and stack, higher notes for higher in the stack, each on its column's side. Chains climb in pitch.
     - `./haptic-vision scene gems` plays it by itself: the pour-in, then six matches (user: "pretty awesome").
     - Under the cursor: ruby one deep thud, topaz two knocks, emerald one long ring, sapphire three ticks, diamond one sharp tick, pearl low then high (only with `kinds = 6`).
+43. Vines and whip (asked for 2026-12-13: "a rope swinging feeling", like vines in Donkey Kong Country or the whip in Castlevania): cross a gap by letting go and catching.
+    - Side is where you are in the swing. Your weight and the air build through the bottom and fade to nothing at the top, where the rope creaks (the whip's chain ticks instead).
+    - Two light ticks on the right: a good moment to let go. Silence: you are in the air. A double brush on the right: the next one is in reach.
+    - The trigger is the grip, and pulls hardest against the finger at the bottom. Leaning with the swing takes you higher.
+    - `./haptic-vision scene vines` and `./haptic-vision scene whip` play it by themselves. To play: `./haptic-vision idea vines`; `style = 2` in `ideas.toml` is the whip.
 
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.

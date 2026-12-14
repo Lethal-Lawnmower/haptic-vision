@@ -11,7 +11,7 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 
 ## Checked only offline, with simulated players
 
-- The other 41 numbered ideas, and playing number 42 by hand.
+- The other 42 numbered ideas, and playing number 42 by hand. Number 43 (vines and whip, 2026-12-13) is new and waits for the user to feel it.
 - `examples/from_another_program.py` with a real controller.
 
 ## In progress

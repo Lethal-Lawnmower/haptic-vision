@@ -65,8 +65,8 @@ class Session:
 
 class EveryIdeaTests(unittest.TestCase):
     def test_every_number_is_there_once(self):
-        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 43)))
-        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 42)
+        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 44)))
+        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 43)
 
     def test_shipped_settings_match_the_normal_values(self):
         self.assertEqual(runner.load_config(), runner.load_config(Path("missing.toml")))
@@ -98,6 +98,56 @@ class EveryIdeaTests(unittest.TestCase):
             out.drone(80 + number, 0.8 if number % 20 < 10 else 0, 0.1 if number % 14 < 7 else 0.9, wobble=number % 5)
             blocks.append(out.hum.block(240))
         self.assertLess(numpy.abs(numpy.diff(numpy.concatenate(blocks), axis=0)).max(), 0.06)
+
+
+class VineTests(unittest.TestCase):
+    def cross(self, react=0.2, **changes):
+        """By feel: hold until two ticks in the right hand, let go a moment later, grab at the next touch there."""
+        session = Session("vines", **changes)
+        pull, then, felt = 0.0, None, None
+        while not session.finished and session.player.now < 120:
+            session.tick(right=pull)
+            now = session.player.now
+            right = [effect for effect in session.new if side_of(effect) == 1 and len(effect) < 0.16 * 48000]
+            if right and then is None and now > (felt or 0):
+                then = now + react
+            if then is not None and now >= then:
+                pull, then, felt = 1.0 - pull, None, now + 0.3
+        return session
+
+    def test_can_be_crossed_by_feel(self):
+        for changes in ({}, {"style": 2}, {"swing_seconds": 4.0}, {"reach_degrees": 30.0}):
+            with self.subTest(**changes):
+                session = self.cross(**changes)
+                self.assertTrue(session.finished)
+                self.assertEqual(session.notes[-1], "across")
+
+    def test_letting_go_on_the_way_back_drops_you(self):
+        session = Session("vines")
+        session.tick(right=1.0)
+        while not (session.idea.swings == 1 and session.idea.angle < 0.1):
+            session.tick(right=1.0)
+        session.tick(right=0.0)
+        self.assertIn("swinging back", session.notes[-1])
+        self.assertEqual(session.idea.phase, "ready")
+
+    def test_weight_is_greatest_at_the_bottom_and_gone_at_the_top(self):
+        session, bottom, top = Session("vines"), [], []
+        for _ in range(1500):
+            session.tick(right=1.0)
+            strength = session.out.hum.target[1]
+            if abs(session.idea.angle) < 0.05:
+                bottom.append(strength)
+            elif abs(session.idea.speed) < 0.05:
+                top.append(strength)
+        self.assertGreater(min(bottom), 5 * max(top))
+
+    def test_the_side_follows_the_swing(self):
+        session = Session("vines")
+        for _ in range(1500):
+            session.tick(right=1.0)
+            if abs(session.idea.angle) > 0.3:
+                self.assertEqual(session.out.hum.target[2] > 0.5, session.idea.angle > 0)
 
 
 class AimingTests(unittest.TestCase):

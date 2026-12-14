@@ -221,3 +221,16 @@ moves = 12  # matches before the game ends, 1 to 200
 fall_seconds = 0.16  # time to fall one row; longer falls speed up, 0.05 to 0.6
 explosion = 1.0  # strength of the explosions, 0.1 to 1
 stacking = 0.8  # strength of gems landing, 0.1 to 1
+
+[vines]
+# Idea 43. Swing over a gap from vine to vine, or on a whip: rush through the bottom, weightless at the top, let go and catch.
+style = 1  # 1 for vines, 2 for a whip on hooks, 1 to 2
+vines = 4  # how many to cross, 1 to 30
+swing_seconds = 2.6  # time to swing there and back, 1.4 to 6
+reach_degrees = 45.0  # how far it swings to each side, 20 to 70
+gap = 0.7  # how good the jump must be; smaller is easier, 0.2 to 0.95
+catch_seconds = 0.8  # how long the next one stays within reach, 0.2 to 3
+rush = 0.8  # strength of your weight and the air rushing past, 0 to 1
+creak = 0.55  # strength of the creaking rope or chain, 0 to 1
+hint = 0.6  # strength of the two ticks that say when to let go; 0 is off, 0 to 1
+grip = 6  # how hard the trigger pulls against you at the bottom; 0 is off, 0 to 8

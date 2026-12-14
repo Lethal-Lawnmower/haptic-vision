@@ -196,4 +196,18 @@ def gems(volume: float, matches: int = 6, seed: int = 4):
     return felt / numpy.abs(felt).max() * volume, heard
 
 
-SCENES = {"healing": healing, "gems": gems, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream}
+def vines(volume: float):
+    """Four swings on the first vine, then across two more and onto firm ground."""
+    from .ideas import ropes
+
+    return ropes.show(ropes.VINE, 3, volume)
+
+
+def whip(volume: float):
+    """The same crossing on a whip: a crack, a hard latch, a quicker and tighter swing."""
+    from .ideas import ropes
+
+    return ropes.show(ropes.WHIP, 3, volume)
+
+
+SCENES = {"healing": healing, "gems": gems, "vines": vines, "whip": whip, "thunderstorm": thunderstorm, "car": car, "helicopter": helicopter, "scream": scream}
