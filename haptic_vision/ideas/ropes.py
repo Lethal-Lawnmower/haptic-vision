@@ -11,10 +11,14 @@ import numpy
 
 from .. import triggers
 from ..feel import SAMPLE_RATE as RATE
-from ..textures import GRAVEL, footstep, rushing_air, sides, smooth_step
+from ..textures import GRAVEL, Ground, footstep, grains, rushing_air, sides, smooth_step
 from .base import LEFT, MIDDLE, OFF, RIGHT, Idea, Out, Player, air, chime, joined, layered, place, rest, tap
 
 VINE, WHIP = 1, 2
+# What runs under the hands: coarse, stringy bark, or the fine, tight braid of a whip.
+BARK = Ground((85.0, 320.0), (0.004, 0.013), 230, 0, 0, 0)
+BRAID = Ground((170.0, 420.0), (0.002, 0.006), 480, 0, 0, 0)
+GRIT_EVERY, GRIT_SECONDS = 0.04, 0.07  # a fresh handful of grains this often; the rest is for the last ones to fade
 HOLDS_AT, LETS_GO_AT = 0.5, 0.25
 DROP = 0.3  # how far below the hands, in rope lengths, the next vine can still be caught
 
@@ -27,6 +31,14 @@ def creak(random, where: float, strength: float):
         parts.append(knock[: int(gap * RATE)] if len(knock) > gap * RATE else joined(knock, rest(gap - len(knock) / RATE)))
         gap *= 1.22
     return joined(*parts)
+
+
+def grit(random, surface: Ground, load: float, strength: float, where: float, seconds: float = GRIT_EVERY, tail: float = GRIT_SECONDS - GRIT_EVERY):
+    """Rough rope dragging on the skin: more load, more and stronger grains."""
+    times = numpy.arange(int((seconds + tail) * RATE)) / RATE
+    rough = grains(surface.density * (0.25 + 0.75 * load) * (times < seconds), random, surface)
+    fade = numpy.minimum(1, (seconds + tail - times) / 0.01)
+    return numpy.tanh(0.75 * strength * (0.3 + 0.7 * load) * rough * fade)[:, None] * sides(numpy.array([where]))
 
 
 def chain(random, where: float, strength: float):
@@ -66,6 +78,7 @@ class Vines(Idea):
         "gap": (0.7, 0.2, 0.95, "how good the jump must be; smaller is easier"),
         "catch_seconds": (0.8, 0.2, 3, "how long the next one stays within reach"),
         "rush": (0.8, 0, 1, "strength of your weight and the air rushing past"),
+        "roughness": (0.7, 0, 1, "how rough the rope is in your hands; 0 is smooth"),
         "creak": (0.55, 0, 1, "strength of the creaking rope or chain"),
         "hint": (0.6, 0, 1, "strength of the two ticks that say when to let go; 0 is off"),
         "grip": (6, 0, 8, "how hard the trigger pulls against you at the bottom; 0 is off"),
@@ -78,7 +91,8 @@ class Vines(Idea):
         self.needed = self.config["gap"] * self.best_jump()
         self.crossed, self.angle, self.speed, self.swings = 0, 0.0, 0.0, 0
         self.phase, self.next_tap, self.stiffness = "ready", player.now, None
-        self.must_let_go = False
+        self.must_let_go, self.next_grit = False, 0.0
+        self.surface = BRAID if self.whip else BARK
 
     # --- the pendulum: lengths are in ropes, angles to the right are positive ---
 
@@ -142,6 +156,9 @@ class Vines(Idea):
         else:
             slide = joined(*(tap(260 - 18 * n, 0.005, 0.7 - 0.08 * n)[: int(0.026 * RATE)] for n in range(5)))
             felt = layered(tap(90, 0.05, 1.0), joined(rest(0.03), slide), joined(rest(0.17), creak(self.random, LEFT, self.config["creak"])))
+        if self.config["roughness"]:  # the hands skid before they hold
+            skid = grit(self.random, self.surface, 1.0, 1.4 * self.config["roughness"], MIDDLE, 0.12 if self.whip else 0.22)
+            felt = layered(felt, joined(rest(0.21 if self.whip else 0.02), skid))
         out.play(felt, 0.35 * felt)
         out.say(f"holding {'hook' if self.whip else 'vine'} {self.crossed + 1}")
         self.angle, self.speed, self.swings = -0.95 * self.reach, 0.05, 0
@@ -155,6 +172,10 @@ class Vines(Idea):
         rush = self.config["rush"]
         low = 95 if self.whip else 68
         out.drone(low + 75 * fast, rush * (0.05 + 0.6 * fast**2), self.side, wobble=0 if self.whip else 9, heard=0.12)
+        if self.config["roughness"] and player.now >= self.next_grit:
+            self.next_grit = player.now + GRIT_EVERY
+            rough = grit(self.random, self.surface, fast, self.config["roughness"], self.side)
+            out.play(rough, 0.25 * rough)
         self.hold_tight(fast, out)
         if before_angle * self.angle < 0 and rush:
             way = 1 if self.speed > 0 else -1
@@ -171,6 +192,7 @@ class Vines(Idea):
             if self.config["hint"]:
                 tick = tap(330, 0.004, self.config["hint"], RIGHT)
                 out.play(joined(tick, tick), 0.5 * joined(tick, tick))
+                self.next_grit = player.now + 0.14  # smooth for a moment, so the ticks stand out
         if player.pull < LETS_GO_AT:
             self.let_go(player, out)
 

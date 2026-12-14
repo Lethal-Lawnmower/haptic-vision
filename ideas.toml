@@ -231,6 +231,7 @@ reach_degrees = 45.0  # how far it swings to each side, 20 to 70
 gap = 0.7  # how good the jump must be; smaller is easier, 0.2 to 0.95
 catch_seconds = 0.8  # how long the next one stays within reach, 0.2 to 3
 rush = 0.8  # strength of your weight and the air rushing past, 0 to 1
+roughness = 0.7  # how rough the rope is in your hands; 0 is smooth, 0 to 1
 creak = 0.55  # strength of the creaking rope or chain, 0 to 1
 hint = 0.6  # strength of the two ticks that say when to let go; 0 is off, 0 to 1
 grip = 6  # how hard the trigger pulls against you at the bottom; 0 is off, 0 to 8

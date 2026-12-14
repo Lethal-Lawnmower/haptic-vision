@@ -108,7 +108,7 @@ class VineTests(unittest.TestCase):
         while not session.finished and session.player.now < 120:
             session.tick(right=pull)
             now = session.player.now
-            right = [effect for effect in session.new if side_of(effect) == 1 and len(effect) < 0.16 * 48000]
+            right = [effect for effect in session.new if side_of(effect) == 1 and 0.1 * 48000 < len(effect) < 0.16 * 48000]
             if right and then is None and now > (felt or 0):
                 then = now + react
             if then is not None and now >= then:
@@ -141,6 +141,16 @@ class VineTests(unittest.TestCase):
             elif abs(session.idea.speed) < 0.05:
                 top.append(strength)
         self.assertGreater(min(bottom), 5 * max(top))
+
+    def test_rougher_is_grainier_and_zero_is_smooth(self):
+        amounts = []
+        for roughness in (0.0, 0.3, 1.0):
+            session = Session("vines", roughness=roughness)
+            for _ in range(500):
+                session.tick(right=1.0)
+            amounts.append(sum((effect**2).sum() for effect in session.felt if len(effect) < 0.08 * 48000))
+        self.assertEqual(amounts[0], 0)
+        self.assertGreater(amounts[2], 3 * amounts[1])
 
     def test_the_side_follows_the_swing(self):
         session = Session("vines")

@@ -69,6 +69,7 @@ Extras: `message --text "ON MY WAY"`, `voices --file recording.wav`, `film --fil
 43. Vines and whip (asked for 2026-12-13: "a rope swinging feeling", like vines in Donkey Kong Country or the whip in Castlevania): cross a gap by letting go and catching.
     - Side is where you are in the swing. Your weight and the air build through the bottom and fade to nothing at the top, where the rope creaks (the whip's chain ticks instead).
     - Two light ticks on the right: a good moment to let go. Silence: you are in the air. A double brush on the right: the next one is in reach.
+    - The rope is rough in the hands: coarse grains for a vine, fine ones for the whip, more of them under load (user, after the first version: "that one's good", add "granularity / rough"). Adjust with `roughness`.
     - The trigger is the grip, and pulls hardest against the finger at the bottom. Leaning with the swing takes you higher.
     - `./haptic-vision scene vines` and `./haptic-vision scene whip` play it by themselves. To play: `./haptic-vision idea vines`; `style = 2` in `ideas.toml` is the whip.
 
