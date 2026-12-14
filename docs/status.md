@@ -12,7 +12,7 @@ Last updated 2026-12-13. Alpha. This is the public summary; the full working log
 ## Checked only offline, with simulated players
 
 - The other 42 numbered ideas, and playing number 42 by hand. Number 43 (vines and whip, 2026-12-13) was felt playing itself, rough and smooth: "both of those are great". Playing it by hand is not judged.
-- The bounce scenes (`trampoline`, `pogo`, `jelly`, 2026-12-13): played on the controller, waiting for the user's verdict.
+- The bounce scenes (`trampoline`, `pogo`, `jelly`, 2026-12-13): played on the controller, the user said "this one's great" (which of the three was not named) and asked for rolling after the bounce: `jelly-roll` and `barrel-roll`, played, waiting for the verdict.
 - `examples/from_another_program.py` with a real controller.
 
 ## In progress

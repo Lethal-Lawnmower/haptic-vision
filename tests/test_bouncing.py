@@ -37,6 +37,14 @@ class BounceTests(unittest.TestCase):
         blocks = [(part**2).mean(axis=0) for part in numpy.array_split(wobble[:24000], 20)]
         self.assertTrue(any(left > 1.5 * right for left, right in blocks) and any(right > 1.5 * left for left, right in blocks))
 
+    def test_rolling_crosses_over_and_slows_to_a_stop(self):
+        for roller in (bouncing.JELLY_ROLL, bouncing.BARREL_ROLL):
+            away = bouncing.roll(roller, 0.1, 0.9)
+            first, late = away[:24000], away[int((roller.roll_seconds - 0.7) * 48000) : int(roller.roll_seconds * 48000)]
+            self.assertGreater((first[:, 0] ** 2).sum(), 2 * (first[:, 1] ** 2).sum())
+            self.assertGreater((late[:, 1] ** 2).sum(), 2 * (late[:, 0] ** 2).sum())
+            self.assertGreater(loudness(away, 0, 1), 3 * loudness(away, len(away) / 48000 - 0.5, len(away) / 48000))
+
 
 if __name__ == "__main__":
     unittest.main()

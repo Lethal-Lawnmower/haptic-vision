@@ -3,6 +3,9 @@
 Every bounce has the same four parts. You land, sink in while the spring tightens
 (pitch and strength rise), get thrown off with a wobble, and hang weightless in
 silence. The harder the landing, the deeper the sink and the longer the air.
+
+Things can also roll away after the last bounce: one heavy place comes round each
+turn, slower and slower, until they rock to a stop.
 """
 
 from dataclasses import dataclass
@@ -10,7 +13,7 @@ from dataclasses import dataclass
 import numpy
 
 from .feel import SAMPLE_RATE
-from .textures import rushing_air, sides, struck, together
+from .textures import GRAVEL, grains, rushing_air, sides, struck, together
 
 
 @dataclass(frozen=True)
@@ -31,6 +34,23 @@ class Spring:
 TRAMPOLINE = Spring(0.36, 1.0, 70, 175, ((62, 1.0, 0.05),), 11, 0.16, 60, air=0.3)
 POGO = Spring(0.17, 0.5, 120, 290, ((95, 0.8, 0.02), (318, 0.6, 0.03)), 19, 0.09, 90, coils=5)
 JELLY = Spring(0.30, 0.65, 60, 120, ((75, 0.5, 0.06),), 6.5, 0.3, 35, sways=True)
+
+BARREL = Spring(0.12, 0.55, 90, 150, ((80, 1.0, 0.03), (230, 0.6, 0.012)), 15, 0.05, 25)
+
+
+@dataclass(frozen=True)
+class Roller:
+    turns_a_second: float  # at the start
+    roll_seconds: float  # until it stops turning over
+    still_hz: float  # pitch when nearly stopped
+    fast_hz: float  # and at full speed
+    lump: float  # how much heavier one side is, 0 to 1
+    knocks: tuple = ()  # hard places felt as they come round: (place in the turn, Hz, strength)
+    grit: float = 0.0  # ground crunching underneath
+
+
+JELLY_ROLL = Roller(2.2, 3.6, 62, 120, 0.85)
+BARREL_ROLL = Roller(2.6, 4.2, 66, 130, 0.5, ((0.0, 105, 1.0), (0.36, 210, 0.45), (0.68, 235, 0.45)), grit=0.4)
 
 
 def clock(seconds: float):
@@ -97,6 +117,52 @@ def bounces(spring: Spring, heights, path, octave: float = 1.0, seed: int = 11):
     return out[: last + SAMPLE_RATE // 5]
 
 
+def roll(roller: Roller, start_side: float, end_side: float, octave: float = 1.0, seed: int = 12):
+    """Rolling from one side to the other, slowing down, then rocking to a stop."""
+    times = clock(roller.roll_seconds)
+    rocking = clock(2.4)
+    speed = numpy.concatenate([  # turns a second; negative is rolling back
+        roller.turns_a_second * (1 - times / roller.roll_seconds) ** 0.8,
+        -0.75 * numpy.exp(-rocking / 0.65) * numpy.sin(2 * numpy.pi * 1.15 * rocking),
+    ])  # fmt: skip
+    turned = numpy.cumsum(speed) / SAMPLE_RATE
+    fast = numpy.abs(speed) / roller.turns_a_second
+    travelled = turned / turned[len(times) - 1]
+    heavy = 0.5 + 0.5 * numpy.cos(2 * numpy.pi * turned)  # 1 when the heavy side is underneath
+    hz = roller.still_hz + (roller.fast_hz - roller.still_hz) * fast - 18 * roller.lump * heavy
+    turn = 2 * numpy.pi * numpy.cumsum(hz * octave) / SAMPLE_RATE
+    strength = numpy.minimum(1, 3 * fast) * (0.4 + 0.6 * fast) * (1 - roller.lump + roller.lump * heavy**1.5)
+    mono = 0.85 * strength * (numpy.sin(turn) + 0.3 * numpy.sin(2 * turn))
+    for place, pitch, level in roller.knocks:
+        for start in numpy.flatnonzero(numpy.diff(numpy.floor(turned - place))):
+            hit = struck([(pitch * octave, level * (0.25 + 0.75 * fast[start]), 0.018)], 0.1)[: len(mono) - start]
+            mono[start : start + len(hit)] += hit
+    if roller.grit:
+        mono += roller.grit * grains(GRAVEL.density * fast, numpy.random.default_rng(seed), GRAVEL)
+    mono *= numpy.minimum(1, (len(mono) - numpy.arange(len(mono))) / (0.2 * SAMPLE_RATE))
+    sway = 0.1 * numpy.sin(2 * numpy.pi * turned)  # the weight leans from hand to hand as it turns over
+    where = start_side + (end_side - start_side) * travelled + sway
+    return mono[:, None] * sides(numpy.clip(where, 0, 1))
+
+
+def bounce_and_roll(spring: Spring, roller: Roller, volume: float):
+    """Four smaller and smaller bounces from the left, then rolling away to the right."""
+    heights, path = [1.0, 0.6, 0.3, 0.1], [0.05, 0.12, 0.19, 0.25]
+    tracks = []
+    for octave in (1.0, 3.0):
+        down = bounces(spring, heights, path, octave)
+        away = roll(roller, 0.25, 0.92, octave)
+        # It starts to turn as the last bounce lands.
+        landing = sum(spring.contact_seconds * (0.75 + 0.25 * height) for height in heights)
+        begin = int((landing + spring.air_seconds * sum(height**0.5 for height in heights[1:])) * SAMPLE_RATE)
+        whole = numpy.zeros((max(len(down), begin + len(away)), 2))
+        whole[: len(down)] += down
+        whole[begin : begin + len(away)] += away
+        tracks.append(whole)
+    felt, heard = tracks
+    return together(felt, volume), 0.6 * heard / numpy.abs(heard).max()
+
+
 def scene(spring: Spring, heights, path, volume: float):
     felt = bounces(spring, heights, path)
     heard = bounces(spring, heights, path, octave=3.0)
@@ -121,4 +187,10 @@ def jelly(volume: float):
     return scene(JELLY, heights, [0.5] * len(heights), volume)
 
 
-SCENES = {"trampoline": trampoline, "pogo": pogo, "jelly": jelly}
+SCENES = {
+    "trampoline": trampoline,
+    "pogo": pogo,
+    "jelly": jelly,
+    "jelly-roll": lambda volume: bounce_and_roll(JELLY, JELLY_ROLL, volume),
+    "barrel-roll": lambda volume: bounce_and_roll(BARREL, BARREL_ROLL, volume),
+}
