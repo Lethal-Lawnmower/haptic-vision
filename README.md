@@ -89,12 +89,14 @@ the controller.
 
 `info` only checks the controller. Control+C stops anything. Everything else is in the [command list](docs/commands.md).
 
-### Add it to a Windows game
+### Add it to a game, on Windows or Linux
 
-A small library in [native/](native/README.md) lets a C, C++ or C# mod play haptics, with nothing else for the player
-to install. It comes with a C# file for Unity mods. Download it from
-[Releases](https://github.com/Lethal-Lawnmower/haptic-vision/releases). It has been tested on a real controller through Wine on Linux, but
-**not on Windows yet**.
+One library in [native/](native/README.md), `haptic_vision.dll` or `libhaptic_vision.so`, lets a game or mod in C, C++,
+C# or any language that can call C play haptics, with nothing else for the player to install. It has ready-made
+effects, lasting ones you steer while they play, your own sounds or code, the triggers, and the controller's movement.
+Start with its [guide](native/guide.md), and download it from
+[Releases](https://github.com/Lethal-Lawnmower/haptic-vision/releases). It has been tested on a real controller on
+Linux and through Wine, but **not on Windows yet**.
 
 ### Make your own
 
@@ -117,7 +119,7 @@ to install. It comes with a C# file for Unity mods. Download it from
 | Folder | Contents |
 |---|---|
 | `haptic_vision/` | The Linux program (Python) |
-| `native/` | The library for Windows games (C++, with a C# file) |
+| `native/` | The library for games on Windows and Linux (C++, with a C# file) |
 | `docs/` | Guides, research and status; start at the [index](docs/README.md) |
 | `examples/` | Sending events from another program |
 | `tests/` | Tests that need no controller: `.venv/bin/python -m unittest discover -s tests` |

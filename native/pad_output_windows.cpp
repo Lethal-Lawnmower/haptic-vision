@@ -13,7 +13,6 @@
 #include <cmath>
 #include <cstring>
 #include <cwchar>
-#include <deque>
 #include <exception>
 #include <vector>
 
@@ -23,8 +22,6 @@ namespace {
 
 constexpr int kChannels = 4, kLeftMotor = 2, kRightMotor = 3;
 constexpr DWORD kRetryMs = 3000;
-constexpr double kMostWaiting = 1.5;  // seconds; small effects are dropped beyond this
-constexpr size_t kMostOrders = 256;
 
 // The pad's container: one id shared by everything inside one physical device.
 DEFINE_PROPERTYKEY(kContainerId, 0x8c7ed206, 0x3f8a, 0x4827, 0xb3, 0xab, 0xae, 0x9e, 0x1f, 0xae, 0xfc, 0x6c, 2);
@@ -137,17 +134,13 @@ bool IsFloat(const WAVEFORMATEX* format) {
 struct PadOutput::State {
     LogLine log;
     CRITICAL_SECTION lock;
-    HANDLE waiting = nullptr;  // something to make
+    Engine* engine;
     HANDLE change = nullptr;   // Start or Stop was called
     // Guarded by the lock:
     bool wanted = false, open = false, broken = false;
-    std::deque<Make> orders;
-    Effect playing;    // everything still to be played, mixed together
-    size_t at = 0;     // how much of it has been
     // Used only by the player thread:
     std::string lastProblem;
-
-    double Waiting() const { return static_cast<double>(playing.size() - at) / kSampleRate; }
+    std::vector<float> hands;
 
     // The same trouble is logged once, not at every retry.
     void Problem(const std::string& text) {
@@ -156,43 +149,12 @@ struct PadOutput::State {
         log("haptics: %s", text.c_str());
     }
 
-    void Mix(const Effect& effect) {
-        Lock hold(&lock);
-        if (!open) return;
-        playing.left.erase(playing.left.begin(), playing.left.begin() + at);
-        playing.right.erase(playing.right.begin(), playing.right.begin() + at);
-        at = 0;
-        if (playing.size() < effect.size()) playing.left.resize(effect.size()), playing.right.resize(effect.size());
-        for (size_t i = 0; i < effect.size(); ++i)
-            playing.left[i] += effect.left[i], playing.right[i] += effect.right[i];
-    }
-
-    void MakeEffects() {
-        for (;;) {
-            WaitForSingleObject(waiting, INFINITE);
-            for (;;) {
-                Make next;
-                {
-                    Lock hold(&lock);
-                    if (orders.empty()) break;
-                    next = std::move(orders.front());
-                    orders.pop_front();
-                }
-                const Effect effect = next();
-                if (effect.size()) Mix(effect);
-            }
-        }
-    }
-
     void Fill(float* out, UINT32 frames) {
         std::memset(out, 0, frames * kChannels * sizeof(float));
-        Lock hold(&lock);
-        const size_t count = std::min<size_t>(frames, playing.size() - at);
-        for (size_t i = 0; i < count; ++i, ++at) {  // tanh rounds off overlapping effects
-            out[i * kChannels + kLeftMotor] = static_cast<float>(std::tanh(playing.left[at]));
-            out[i * kChannels + kRightMotor] = static_cast<float>(std::tanh(playing.right[at]));
-        }
-        if (at == playing.size()) playing.left.clear(), playing.right.clear(), at = 0;
+        hands.resize(frames * 2);
+        engine->Render(hands.data(), static_cast<int>(frames));
+        for (UINT32 i = 0; i < frames; ++i)
+            out[i * kChannels + kLeftMotor] = hands[2 * i], out[i * kChannels + kRightMotor] = hands[2 * i + 1];
     }
 
     bool Wanted() {
@@ -301,6 +263,7 @@ struct PadOutput::State {
             Lock hold(&lock);
             open = true;
         }
+        engine->Open();
         result = client->Start();
         while (SUCCEEDED(result) && Wanted()) {
             UINT32 padding = 0;
@@ -322,10 +285,8 @@ struct PadOutput::State {
         {
             Lock hold(&lock);
             open = false;
-            orders.clear();
-            playing = {};
-            at = 0;
         }
+        engine->Close();
         client->Stop();
         if (raised) {
             volume->SetMasterVolumeLevelScalar(level, nullptr);
@@ -358,19 +319,18 @@ struct PadOutput::State {
         Lock hold(&self->lock);
         self->wanted = self->open = false;
         self->broken = true;
+        self->engine->Close();
         return 0;
     }
 };
 
-PadOutput::PadOutput(LogLine log) : state_(new State) {
+PadOutput::PadOutput(LogLine log, Engine* engine) : state_(new State) {
     state_->log = log;
+    state_->engine = engine;
     InitializeCriticalSection(&state_->lock);
-    state_->waiting = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     state_->change = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-    HANDLE maker = CreateThread(nullptr, 0, State::Thread<&State::MakeEffects>, state_, 0, nullptr);
     HANDLE player = CreateThread(nullptr, 0, State::Thread<&State::PlayForever>, state_, 0, nullptr);
     if (player) SetThreadPriority(player, THREAD_PRIORITY_TIME_CRITICAL);
-    if (maker) CloseHandle(maker);
     if (player) CloseHandle(player);
 }
 
@@ -395,14 +355,9 @@ bool PadOutput::Ready() const {
     return state_->open;
 }
 
-void PadOutput::Play(Make make, bool small) {
-    {
-        Lock hold(&state_->lock);
-        if (!state_->open || state_->orders.size() >= kMostOrders) return;
-        if (small && state_->Waiting() > kMostWaiting) return;
-        state_->orders.push_back(std::move(make));
-    }
-    SetEvent(state_->waiting);
+bool PadOutput::Wanted() const {
+    Lock hold(&state_->lock);
+    return state_->wanted;
 }
 
 }  // namespace haptics

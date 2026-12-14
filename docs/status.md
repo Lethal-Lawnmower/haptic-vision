@@ -24,14 +24,20 @@ Last updated 2026-12-14. Alpha. This is the public summary; the full working log
 
 ## In progress
 
-- **Windows library** ([native/](../native/README.md), 2026-12-13): plays on a real DualSense under Wine; not run on Windows. A friend of the user is connecting Schedule 1.
+- **Library for games, 0.2.0** ([native/](../native/README.md), 2026-12-14; the user asked for Windows and Linux, with as much
+  control for developers as possible). Released as a pre-release the same day, approved by the user, who will try it.
+  - Linux and, under Wine, both Windows files played softly on a real DualSense. Recordings show sound only in the
+    motor channels, on the right sides; movement was read; trigger effects were accepted; the volume was put back.
+  - C# ran on Linux, including a callback. 15 tests run without a controller (`tests/test_native.py`).
+  - Not done: run on Windows; feel the triggers and the new effects; use it in a finished game.
+- **Windows library 0.1** (2026-12-13): plays on a real DualSense under Wine; not run on Windows. A friend of the user is connecting Schedule 1.
 - **Bejeweled 3 without this program:** from version 0.3 the mod plays the same effects itself. The user tried it: "absolute peak".
 - **Bejeweled 3** ([bejeweled.md](bejeweled.md)): the mod runs in the game under Proton and its first board message arrived here. The user played it with Steam open and said the haptics were "great" (2026-12-13), so the motors do work while Steam runs this game. Special gems and long chains were not reported on separately. From 0.3 it sends these messages with `haptics=program`.
 
 ## Known problems
 
 - `--clean` can mistake a bass part for drums in some MIDI files.
-- Linux only: the DualSense sound, trigger and motion code uses PipeWire, ALSA and hidraw. For Windows games, see [native/](../native/README.md).
+- Linux only: the DualSense sound, trigger and motion code of the Python program uses PipeWire, ALSA and hidraw. For games on either system, see [native/](../native/README.md).
 - DualSense over Bluetooth is not supported.
 
 ## Decisions
@@ -47,5 +53,6 @@ Last updated 2026-12-14. Alpha. This is the public summary; the full working log
 
 ## Next
 
-1. Have someone run `native/` on real Windows.
+1. Have someone run `native/` on real Windows, and feel its triggers and effects.
+   Open: whether the library gets a looser licence than GPL 3, which most commercial games cannot use. The user decides.
 2. When a Steam Controller arrives: `steam-test`, then songs and scenes, then try four separate sounds. Set `LEVEL` by feel.

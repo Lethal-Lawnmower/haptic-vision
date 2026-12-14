@@ -92,7 +92,8 @@ For something that only plays, use `Scene` instead of `Idea` and write `script()
 The game has to tell you what happened. That normally means a mod, a script interface or a
 log file. Reading the picture on screen is a last resort.
 
-**On Windows:** use the library in [native/](../native/README.md). The ways below are for Linux.
+**From a game or mod in C, C++ or C#, on Windows or Linux:** use the library in [native/](../native/README.md). The ways
+below are for Linux.
 
 **From Python:** keep one stream open and play into it.
 
