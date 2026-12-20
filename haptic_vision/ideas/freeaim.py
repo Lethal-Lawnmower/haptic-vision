@@ -117,6 +117,7 @@ class FreeAim(Idea):
         "still": (0.5, 0, 1, "how strong grit and ticks are while you hold still; 0 is silent"),
         "near_still": (0.0, 0, 0.4, "a faint wisp kept within a few degrees of a body even when still; 0 is none"),
         "high_low": (0, 0, 1, "1: the wisp is higher in pitch when the target is above the sights, lower when below"),
+        "height_hum": (0.0, 0, 1, "a soft hum in the headset near a target: higher when it is above the sights, lower below"),
         "seed": (0, 0, 1000000, "the same number gives the same targets, to compare runs; 0 is new each time"),
     }
 
@@ -212,7 +213,19 @@ class FreeAim(Idea):
                 air=air, air_hz=hz, breadth=12 + 110 * (1 - near), grit=0, ticks=0,
                 side=0.5 + 0.5 * max(-1.0, min(1.0, across / 15)),
             )  # fmt: skip
+        self.height_hum(out, distance - enemy.half, up, across)
         return self.trigger(player, out)
+
+    def height_hum(self, out, gap, up, across):
+        """Heard, not felt: a quiet, plain tone whose pitch says how high the target is, up to a fifth either way."""
+        level = self.config["height_hum"]
+        if not level or self.on_body:
+            out.hum_heard.set(220, 0)
+            return
+        near = 1 - min(1.0, max(0.0, gap) / self.config["reach_degrees"])
+        hz = 220 * 2 ** (7 / 12 * max(-1.0, min(1.0, up / 8)))
+        side = 0.5 + 0.3 * max(-1.0, min(1.0, across / 15))  # leans a little, never hard to one ear
+        out.hum_heard.set(hz / 3, 0.35 * level * near**2, side)  # the heard hum plays three times the pitch it is given
 
     def edges(self, player, out, enemy, was_body, was_point, switched):
         """A clear moment on crossing in or out, as you would see the sights land on something."""
@@ -252,7 +265,7 @@ class FreeAim(Idea):
             out.play(joined(self.shot, rest(0.1), felt), joined(0.6 * self.shot, rest(0.1), heard))
             out.say("miss")
             across, up = self.off
-            print(f"  (miss: {abs(across):.1f} degrees {'left' if across > 0 else 'right'} of the nearest, {abs(up):.1f} {'low' if up > 0 else 'high'})", flush=True)
+            print(f"  (miss: {abs(across):.1f} degrees {'left' if across > 0 else 'right'} of the nearest, {abs(up):.1f} {'low' if up > 0 else 'high'}, felt at side {self.texture.now['side']:.2f}, heading {player.heading:.1f})", flush=True)
             return False
         enemy = self.focus
         took = player.now - enemy.born
@@ -267,6 +280,7 @@ class FreeAim(Idea):
             self.fill(player)
             return False
         self.texture.set(air=0, grit=0, ticks=0)
+        print(f"  (finished facing {player.heading:.1f} degrees right, {player.nose:.1f} up of where it started)", flush=True)
         return True
 
 

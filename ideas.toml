@@ -295,4 +295,5 @@ reach_degrees = 35.0  # how far from a body the wisp can be felt, 10 to 90
 still = 0.5  # how strong grit and ticks are while you hold still; 0 is silent, 0 to 1
 near_still = 0.0  # a faint wisp kept within a few degrees of a body even when still; 0 is none, 0 to 0.4
 high_low = 0  # 1: the wisp is higher in pitch when the target is above the sights, lower when below, 0 to 1
+height_hum = 0.0  # a soft hum in the headset near a target: higher when it is above the sights, lower below, 0 to 1
 seed = 0  # the same number gives the same targets, to compare runs; 0 is new each time, 0 to 1000000

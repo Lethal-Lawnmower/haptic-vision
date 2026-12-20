@@ -36,7 +36,8 @@ Last updated 2026-12-20. Alpha. This is the public summary; the full working log
   clicks on reaching the body and point were added and the held-still feel raised. Second try: 5 of 5,
   one on the weak point, 1 miss (was 22), average 9.6 s (was 25.3 s).
   Then moving targets of different sizes, two at once: 6 of 6 hit, 10 misses, half of them high or low;
-  a high/low cue is ready to compare. Nothing in the game library changed.
+  pitch in the hands
+  did not help (run B); a quiet height hum in the headset did (run C: 4 misses, average 8.0 s; user: "so much better"). Nothing in the game library changed.
 - **Spoken names** (2026-12-14, asked for by the user): `idea NAME --speak` uses Prism (`speech.py`). Prism is not
   included; a local copy of its Linux library is needed. Checked: it reached the user's screen reader and reported success.
 

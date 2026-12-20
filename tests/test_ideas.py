@@ -213,6 +213,18 @@ class MovingAimTests(unittest.TestCase):
         self.assertGreater(pitch(6), pitch(0))
         self.assertLess(pitch(-6), pitch(0))
 
+    def test_height_hum_is_heard_higher_above_and_lower_below(self):
+        def hum(up):
+            session = Session("wisp", height_hum=1, seed=5)
+            enemy = session.idea.enemies[0]
+            for _ in range(5):
+                session.tick(heading=enemy.x - 12, nose=enemy.y - up)
+            return session.out.hum_heard.target
+        self.assertGreater(hum(6)[0], hum(0)[0])
+        self.assertLess(hum(-6)[0], hum(0)[0])
+        self.assertGreater(hum(0)[1], 0)
+        self.assertEqual(Session("wisp", seed=5).out.hum_heard.target[1], 0, "off unless asked for")
+
     def test_moving_onto_another_target_feels_different(self):
         session = Session("wisp", at_once=2, seed=9)
         first, second = session.idea.enemies

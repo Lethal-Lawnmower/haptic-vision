@@ -133,6 +133,16 @@ humming gets in the way").
       The other 5 misses were all to the left of the target (4.2 to 13.3 degrees); with so few this may be chance, but
       a left/right difference (motor strength, the side blend near the middle, gyro drift) is to be checked. In the log,
       "left" means the shot went left of the target.
+    - Run B, the same targets with the wisp's pitch showing height (`high_low = 1`): 6 of 6 hit, 6 misses (was 10),
+      3 to each side, so the left lean of run A did not return. The heading was 0.5 degrees off at the end, so no
+      real drift. Hit times were longer (1.7 to 54 s). User: "That one didn't make a difference."
+    - Next: height by sound instead of feel (`height_hum`, the user's idea: "nothing says we can't use actual audio as
+      well"). A quiet, plain tone in the headset near a target, from a fifth below to a fifth above 220 Hz as the
+      target is below or above the sights; silent on the body, leaning only a little toward the target's side.
+    - Run C, the same targets with the height hum: 6 of 6 hit, 4 misses (A 10, B 6), none of them mostly high or low.
+      Average time to hit 8.0 s (A 16.8, B 30.9). User: "so much better ... That was great." They took it for
+      spatialized sound; it is only a slight left/right lean (equal-power, 0.2 to 0.8), not 3D audio. The targets
+      were the same in all three runs, so part of the gain may be practice: a run without the hum would show how much.
 
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.
