@@ -175,6 +175,57 @@ class FreeAimTests(unittest.TestCase):
         self.assertLess(numpy.abs(quiet[-2400:]).max(), 0.01)
 
 
+class MovingAimTests(unittest.TestCase):
+    """Idea 51 with targets that move, differ in size and come several at once, all in front of the player."""
+
+    def test_targets_move_but_stay_in_front(self):
+        session = Session("wisp", at_once=3, target_speed=40, sizes=0.5, seed=7)
+        for _ in range(3000):
+            session.tick()
+            for enemy in session.idea.enemies:
+                self.assertLessEqual(abs(enemy.x), 30.0 + 1e-6)
+                self.assertLessEqual(abs(enemy.y), 10.0 + 1e-6)
+        self.assertEqual(len(session.idea.enemies), 3)
+
+    def test_same_seed_same_targets(self):
+        first, second = (Session("wisp", at_once=2, sizes=0.5, seed=42) for _ in range(2))
+        self.assertEqual([(e.x, e.y, e.half) for e in first.idea.enemies], [(e.x, e.y, e.half) for e in second.idea.enemies])
+
+    def test_tracking_a_moving_target_is_quiet_and_sweeping_is_not(self):
+        session = Session("wisp", target_speed=30, seed=3)
+        enemy = session.idea.enemies[0]
+        enemy.turn_at = 1e9  # keep one direction for this test
+        enemy.vx, enemy.vy = 30.0, 0.0
+        for _ in range(30):  # follow it at the same pace, 15 degrees beside it
+            session.tick(heading=enemy.x - 15, nose=enemy.y)
+        self.assertLess(session.idea.texture.target["air"], 0.1)
+        for _ in range(10):  # sweeping away from it instead
+            session.tick(heading=session.player.heading - 1.0, nose=enemy.y)
+        self.assertGreater(session.idea.texture.target["air"], 0.1)
+
+    def test_high_low_moves_the_pitch(self):
+        def pitch(up):
+            session = Session("wisp", high_low=1, seed=5)
+            enemy = session.idea.enemies[0]
+            for number in range(20):
+                session.tick(heading=enemy.x - 20 + number * 0.5, nose=enemy.y - up)
+            return session.idea.texture.target["air_hz"]
+        self.assertGreater(pitch(6), pitch(0))
+        self.assertLess(pitch(-6), pitch(0))
+
+    def test_moving_onto_another_target_feels_different(self):
+        session = Session("wisp", at_once=2, seed=9)
+        first, second = session.idea.enemies
+        second.x, second.y, first.y = first.x + first.half + second.half - 0.5, first.y, first.y  # touching
+        session.tick(heading=first.x, nose=first.y)
+        self.assertIs(session.idea.focus, first)
+        session.felt.clear()
+        for number in range(1, 30):
+            session.tick(heading=first.x + number * 0.5, nose=first.y)
+        self.assertIs(session.idea.focus, second)
+        self.assertTrue(session.felt, "crossing onto the other one is felt")
+
+
 class MaterialTests(unittest.TestCase):
     """Things that answer to the hands: silent when left alone, and different from each other when moved."""
 

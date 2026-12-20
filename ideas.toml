@@ -284,9 +284,15 @@ pulses = 45.0  # strokes a second, 20 to 90
 
 [wisp]
 # Idea 51. Free aim by feel: a wisp of air when near, grit on the body, ticks on the weak point. Nothing aims for you.
-targets = 5  # how many targets, 1 to 50
-body_degrees = 10.0  # how wide the body is; smaller is harder, 3 to 40
+targets = 5  # how many targets in all, 1 to 50
+at_once = 1  # how many are there at the same time, 1 to 4
+body_degrees = 10.0  # how wide a body is; smaller is harder, 3 to 40
 point_degrees = 3.0  # how wide the weak point is, 1 to 15
-spread_degrees = 60.0  # how far to either side targets can be, 25 to 170
-reach_degrees = 35.0  # how far from the body the wisp can be felt, 10 to 90
+sizes = 0.0  # how much bodies differ in size: 0.5 is from half to one and a half times, 0 to 0.7
+spread_degrees = 30.0  # how far to either side of straight ahead they can be, 10 to 90
+target_speed = 0.0  # degrees a second they move; 0 stands still, 0 to 60
+reach_degrees = 35.0  # how far from a body the wisp can be felt, 10 to 90
 still = 0.5  # how strong grit and ticks are while you hold still; 0 is silent, 0 to 1
+near_still = 0.0  # a faint wisp kept within a few degrees of a body even when still; 0 is none, 0 to 0.4
+high_low = 0  # 1: the wisp is higher in pitch when the target is above the sights, lower when below, 0 to 1
+seed = 0  # the same number gives the same targets, to compare runs; 0 is new each time, 0 to 1000000

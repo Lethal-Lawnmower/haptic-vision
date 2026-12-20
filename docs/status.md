@@ -29,12 +29,14 @@ Last updated 2026-12-20. Alpha. This is the public summary; the full working log
   the vibration itself rather than the motion control. Whether the tug felt like a pull was not said. Their textures are
   now in the game library's source as 14 one-time and 10 lasting effects; the user felt all 24
   through the library: "they're great". Released as 0.3.0 (pre-release) the same day, approved by the user.
-- **Idea 51, free aim by feel** ([ideas.md](ideas.md), 2026-12-20): asked for while advising a screen-reader mod
+- **Idea 51, free aim by feel** ([ideas.md](ideas.md), 2026-12-20): asked for while advising the Resident Evil 2 screen-reader mod
   on aiming. Air wisp when near (from movement), grit on the body, ticks on the weak point; no
   heartbeat, no lock, the trigger always fires. The user's rule: information only, never auto-anything. 6 tests pass
   (`FreeAimTests`). First real try: 5 of 5 body hits, none on the weak point; being on the body was hard to tell, so
   clicks on reaching the body and point were added and the held-still feel raised. Second try: 5 of 5,
-  one on the weak point, 1 miss (was 22), average 9.6 s (was 25.3 s). Nothing in the game library changed.
+  one on the weak point, 1 miss (was 22), average 9.6 s (was 25.3 s).
+  Then moving targets of different sizes, two at once: 6 of 6 hit, 11 misses, about half of them high or low;
+  a high/low cue is ready to compare. Nothing in the game library changed.
 - **Spoken names** (2026-12-14, asked for by the user): `idea NAME --speak` uses Prism (`speech.py`). Prism is not
   included; a local copy of its Linux library is needed. Checked: it reached the user's screen reader and reported success.
 
