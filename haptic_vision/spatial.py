@@ -1,13 +1,15 @@
 """3D sound for the headset through Steam Audio (Valve, Apache 2.0), when a copy of it is found.
 
-Steam Audio is not included. Put its Linux library at ~/.local/share/haptic-vision/libphonon.so,
-or name it with the environment variable HAPTIC_VISION_PHONON. Written for Steam Audio 4.8.
+Steam Audio is not included in the source. Put its library at ~/.local/share/haptic-vision/libphonon.so
+(phonon.dll on Windows), or name it with the environment variable HAPTIC_VISION_PHONON. The tester app carries its
+own copy. Written for Steam Audio 4.8.
 Only its binaural effect is used: one mono sound placed at a direction around the listener's head.
 """
 
 import ctypes
 import math
 import os
+import sys
 from pathlib import Path
 
 import numpy
@@ -57,7 +59,12 @@ class Buffer(ctypes.Structure):
 
 
 def library_path() -> Path:
-    return Path(os.environ.get("HAPTIC_VISION_PHONON", Path.home() / ".local/share/haptic-vision/libphonon.so"))
+    """HAPTIC_VISION_PHONON if set, then a copy inside the tester app, then the user's own copy."""
+    name = "phonon.dll" if sys.platform == "win32" else "libphonon.so"
+    if os.environ.get("HAPTIC_VISION_PHONON"):
+        return Path(os.environ["HAPTIC_VISION_PHONON"])
+    bundled = Path(getattr(sys, "_MEIPASS", "")) / name
+    return bundled if hasattr(sys, "_MEIPASS") and bundled.exists() else Path.home() / ".local/share/haptic-vision" / name
 
 
 def available() -> bool:

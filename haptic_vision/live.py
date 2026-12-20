@@ -5,7 +5,6 @@ joins in almost at once instead of waiting for a player program to start.
 """
 
 import contextlib
-import fcntl
 import subprocess
 import threading
 
@@ -35,6 +34,8 @@ class LiveHaptics:
         self._volume.__enter__()
         command = self._command()
         self._process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        import fcntl  # Linux only; imported here so the tester app's Windows build can load this module
+
         fcntl.fcntl(self._process.stdin, fcntl.F_SETPIPE_SZ, 4096)  # a small pipe, so little is queued ahead
         self._feeder = threading.Thread(target=self._feed, daemon=True)
         self._feeder.start()

@@ -1,22 +1,31 @@
 """Speaks a line through Prism, which uses the screen reader or Speech Dispatcher. Optional: without Prism nothing is said.
 
-Prism (https://github.com/ethindp/prism, MPL 2.0) is not included here. Point HAPTIC_VISION_PRISM at its libprism.so, or
-put it at ~/.local/share/haptic-vision/libprism.so.
+Prism (https://github.com/ethindp/prism, MPL 2.0) is not included in the source. Point HAPTIC_VISION_PRISM at its
+libprism.so (prism.dll on Windows), put it at ~/.local/share/haptic-vision/, or next to the tester app.
 """
 
 import ctypes
 import os
+import sys
 import time
 from pathlib import Path
 
 from .controller import ControllerError
 
-NORMAL = Path.home() / ".local/share/haptic-vision/libprism.so"
+NAME = "prism.dll" if sys.platform == "win32" else "libprism.so"
+NORMAL = Path.home() / ".local/share/haptic-vision" / NAME
+BUNDLED = Path(getattr(sys, "_MEIPASS", "")) / NAME  # inside the tester app
+
+
+def find() -> Path:
+    if os.environ.get("HAPTIC_VISION_PRISM"):
+        return Path(os.environ["HAPTIC_VISION_PRISM"])
+    return BUNDLED if hasattr(sys, "_MEIPASS") and BUNDLED.exists() else NORMAL
 
 
 class Speech:
     def __init__(self):
-        path = Path(os.environ.get("HAPTIC_VISION_PRISM", NORMAL))
+        path = find()
         try:
             self._prism = prism = ctypes.CDLL(str(path))
         except OSError as error:

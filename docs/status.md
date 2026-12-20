@@ -39,6 +39,38 @@ Last updated 2026-12-20. Alpha. This is the public summary; the full working log
   pitch in the hands
   did not help (run B); a quiet height hum in the headset did (run C: 4 misses, average 8.0 s; user: "so much better").
   Placed in 3D with Steam Audio (run D): 1 miss, average 6.9 s. Both kept as options. Results are on the front page. Nothing in the game library changed.
+- **Tester app** (2026-12-20, asked for by the user: a Windows and Linux app with no command line, to try every
+  haptic with sound, haptics and motion). `haptic_vision/tester/` (PySide6 window, standard controls), played through
+  the game library (`portable.py`) so it is not tied to Linux; headset sound through PortAudio; Prism for prompts.
+  Groups: 51 library effects, 31 lasting effects, 30 textures and scenes, 4 instruments, the 3 trigger stages, the
+  finder, all 51 ideas and the built-in songs; plus "Play a music file" (MIDI as a band; MP3, WAV, FLAC, OGG, Opus,
+  and M4A only where ffmpeg is installed: `sound.py` now falls back to libsndfile without ffmpeg). The scream scene
+  is left out (it felt "horrible").
+  - Checked: 7 tests with a pretend controller (`tests/test_tester.py`: every entry starts, plays and stops); the
+    window opened with the DualSense connected and was read through AT-SPI; one click played through the library.
+    The Linux build (`tools/build_tester.sh`, PyInstaller, one folder, about 160 MB zipped) opens and closes cleanly,
+    with Prism 0.18.3, Steam Audio 4.8.1 and every licence beside it.
+  - The user tried the Linux version: "it looks fine, mostly". It crashed when an idea ended: the callback feeding
+    a lasting voice was let go while the voice was still fading out. Fixed in `portable.py` (callbacks are kept until
+    the voice has stopped); 40 starts and stops on the real controller then ran cleanly. Whether the motion ideas
+    feel the same through the library's motion tracking has not been reported yet.
+  - Windows build: refused at first by the agent's safety check, then approved by the user ("if you want to
+    compile the Windows release, go ahead"). Made under Wine with Windows Python 3.13.11 in its own Wine folder
+    (`tools/build_tester.sh windows`; about 73 MB zipped). Fixed on the way: `live.py` and `triggers.py` now load
+    the Linux-only `fcntl` only where it is used. Under Wine with the real DualSense: the window opened and said
+    "DualSense ready"; through the Windows library, Check the controller found haptics ready and buttons and motion
+    working, and the left and right taps played. Steam Audio 4.8.1's own Windows `phonon.dll` (from Valve's release
+    zip, sha256 4a0aa5ec...5449) placed a tone 30 degrees right louder on the right. Prism loaded but found no screen
+    reader under Wine, which is expected; Windows' screen readers cannot see a Wine window, so reading it aloud
+    needs a real Windows computer.
+  - Linux build limits: made on this computer (glibc 2.44), so it needs an equally new Linux. Not published.
+  - Windows readiness (asked for by the user the same day, because Windows setups often go wrong unnoticed): the
+    library's status now names, in words for the player, a DualSense on Bluetooth, its sound device turned off, plugged
+    in with no sound device yet, set to the wrong rate, or taken in exclusive mode by another program (such as DSX or
+    DS4Windows); it already named stereo instead of four channels and Windows using the controller as its normal
+    output. The app shows the reason at the top, says it when it changes, and has a "Start here" group: Check the
+    controller, left hand then right hand, and a trigger test. Compiled with mingw-w64 and covered by 2 new tests
+    with a pretend library; not run on Windows or under Wine.
 - **Spoken names** (2026-12-14, asked for by the user): `idea NAME --speak` uses Prism (`speech.py`). Prism is not
   included; a local copy of its Linux library is needed. Checked: it reached the user's screen reader and reported success.
 
@@ -59,6 +91,11 @@ Last updated 2026-12-20. Alpha. This is the public summary; the full working log
 - DualSense over Bluetooth is not supported.
 
 ## Decisions
+
+- **Tester app release (user, 2026-12-20):** release it on GitHub "as long as it has everything", saying that Windows
+  is untested on Windows because the user is on Linux. Released as v0.4.0-alpha (pre-release) with the Windows and
+  Linux zips. The game library download stays at 0.3.0; its improved Windows messages are in the source and in the
+  tester app.
 
 - **Starting points (user, 2026-12-13):** the effects are examples of ways vibration could be used, for people to make their own; never present them as the only ones to use.
 - **Pathfinder (reported by the user, 2026-12-13):** a haptic pathfinder exists as an early beta, a proof of concept in a project that is not public. It is mentioned to answer "this is a tech demo, what is the use case?"; they say it works really well. Not tested here.

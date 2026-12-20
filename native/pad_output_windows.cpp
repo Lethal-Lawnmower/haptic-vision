@@ -96,6 +96,25 @@ std::vector<GUID> PadContainers() {
     return found;
 }
 
+// Whether a DualSense is connected by Bluetooth, which carries no haptics. Its ids then look like
+// BTHENUM\{00001124-...}_VID&0002054C_PID&0CE6\..., unlike the USB form above.
+bool PadOnBluetooth() {
+    HDEVINFO set = SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_ALLCLASSES | DIGCF_PRESENT);
+    if (set == INVALID_HANDLE_VALUE) return false;
+    SP_DEVINFO_DATA device = {};
+    device.cbSize = sizeof device;
+    bool found = false;
+    for (DWORD i = 0; !found && SetupDiEnumDeviceInfo(set, i, &device); ++i) {
+        wchar_t id[300] = {};
+        if (!SetupDiGetDeviceInstanceIdW(set, &device, id, 299, nullptr)) continue;
+        std::wstring text = id;
+        for (wchar_t& c : text) c = static_cast<wchar_t>(towupper(c));
+        found = Contains(text, L"BTHENUM") && (Contains(text, L"054C_PID&0CE6") || Contains(text, L"054C_PID&0DF2"));
+    }
+    SetupDiDestroyDeviceInfoList(set);
+    return found;
+}
+
 std::wstring Text(IPropertyStore* store, const PROPERTYKEY& key) {
     PROPVARIANT value;
     PropVariantInit(&value);
@@ -181,8 +200,27 @@ struct PadOutput::State {
             *pad = device.Get();
             (*pad)->AddRef();
         }
-        if (!best) Problem("no DualSense found as a sound device. It must be connected by USB cable");
+        if (!best) Problem(WhyNotFound(all, pads));
         return best != 0;
+    }
+
+    // The usual reasons Windows offers no DualSense sound device, most specific first, in words for the player.
+    static std::string WhyNotFound(IMMDeviceEnumerator* all, const std::vector<GUID>& pads) {
+        Com<IMMDeviceCollection> list;
+        UINT count = 0;
+        if (SUCCEEDED(all->EnumAudioEndpoints(eRender, DEVICE_STATE_DISABLED, list.Out())) && SUCCEEDED(list->GetCount(&count)))
+            for (UINT i = 0; i < count; ++i) {
+                Com<IMMDevice> device;
+                std::wstring name;
+                if (SUCCEEDED(list->Item(i, device.Out())) && Match(device.Get(), pads, &name))
+                    return "the DualSense's sound device is turned off in Windows. Open Sound settings, More sound settings, "
+                           "the Playback tab, show disabled devices, and enable the Wireless Controller";
+            }
+        if (!pads.empty())
+            return "the DualSense is plugged in, but Windows shows no sound device for it. Wait a moment, or unplug it and "
+                   "plug it in again";
+        if (PadOnBluetooth()) return "the DualSense is connected by Bluetooth, which carries no haptics. Connect it with a USB cable";
+        return "no DualSense found as a sound device. It must be connected by USB cable";
     }
 
     static bool IsDefault(IMMDeviceEnumerator* all, IMMDevice* pad) {
@@ -235,7 +273,14 @@ struct PadOutput::State {
             if (channels != kChannels)
                 return Problem("the DualSense is set to " + std::to_string(channels) +
                                " channels, which leaves out the motors. In Windows' sound settings, configure it as Quadraphonic");
+            if (rate != kSampleRate)
+                return Problem("the DualSense is set to " + std::to_string(rate) +
+                               " Hz. In its sound properties, on the Advanced tab, choose 48000 Hz");
             if (!usable) return Problem("the DualSense's sound format is not the expected 48000 Hz float");
+            if (result == AUDCLNT_E_DEVICE_IN_USE)
+                return Problem("another program is using the DualSense's sound on its own, such as DSX or DS4Windows. "
+                               "Close it, or in the controller's sound properties, on the Advanced tab, turn off "
+                               "Allow applications to take exclusive control");
             return Problem("could not start the DualSense's sound (error " + std::to_string(static_cast<long>(result)) + ")");
         }
 

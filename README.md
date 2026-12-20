@@ -103,7 +103,21 @@ did not help; hearing it did.
 
 ## Getting started
 
-### Try it on Linux
+### Try it with no command line: the tester app
+
+**Haptic Vision Tester** is a window with every haptic in this project: game effects, textures and scenes,
+instruments, the triggers, the beacon finder, all 51 ideas, songs, and your own music files (MIDI, MP3, WAV, FLAC,
+OGG, Opus). Choose a group, choose an item, press Enter. It uses standard controls, so screen readers read it, and
+spoken prompts go through [Prism](https://github.com/ethindp/prism). A "Start here" group checks that the
+controller is ready and, if not, says what to change: a USB cable instead of Bluetooth, a sound device turned off, the
+wrong setting in Windows, or another program in the way.
+
+Download it for Windows or Linux from [Releases](https://github.com/Lethal-Lawnmower/haptic-vision/releases), unzip
+it, and open `Haptic Vision Tester`. **The Windows version is untested on Windows:** it was built and run through Wine
+on Linux, where it found and played the controller, but nobody has used it on Windows with a screen reader yet. The
+Linux version needs a very recent Linux (glibc 2.44). To build it yourself: install `requirements-tester.txt` as well, then run `tools/build_tester.sh` (or `tools/build_tester.sh windows`).
+
+### Try it on Linux from the command line
 
 You need a DualSense on a USB cable, Python 3, libusb and PipeWire. Close Steam completely first, because it takes over
 the controller.
@@ -156,7 +170,7 @@ Linux and through Wine, but **not on Windows yet**.
 ## Limits
 
 - USB cable only; Bluetooth is not supported.
-- The main program is for Linux only.
+- The command-line program is for Linux only; the tester app and the library also run on Windows.
 - Programs that send ordinary rumble, including Steam Input, can silence the detailed haptics.
 - Full-strength rumble can reportedly damage the Switch 2 controller, so the program limits it.
 
@@ -171,7 +185,9 @@ Software Foundation, version 3. It comes without any warranty. See [LICENSE](LIC
 `sounds/wilhelm scream.ogg` is not covered by that license; it is marked CC0 (see [Sound files](docs/commands.md#sound-files)).
 No game music or other game files are included: put your own MIDI files in a `midi` folder.
 
-Dependencies, installed separately: pyusb (BSD 3-Clause), mido (MIT), numpy (BSD 3-Clause).
+Dependencies, installed separately: pyusb (BSD 3-Clause), mido (MIT), numpy (BSD 3-Clause). The tester app also uses
+PySide6 and Qt (LGPL 3), sounddevice and PortAudio (MIT), soundfile (BSD 3-Clause) with libsndfile (LGPL 2.1), and
+carries Prism 0.18.3 (MPL 2.0) and Steam Audio 4.8.1 (Apache 2.0); the download includes all their licences.
 Protocol facts were learned from public sources listed in
 [docs/protocol.md](docs/protocol.md); no code was copied from them.
 

@@ -6,7 +6,6 @@ layouts follow public reverse engineering, notably SDL's DualSense driver and
 Nielk1's notes; none of it is documented by Sony.
 """
 
-import fcntl
 import glob
 import os
 import select
@@ -90,6 +89,8 @@ class Triggers:
         report = bytearray(41)
         report[0] = 0x05
         read_feature = (3 << 30) | (len(report) << 16) | (ord("H") << 8) | 0x07
+        import fcntl  # Linux only; imported here so the tester app's Windows build can load this module
+
         fcntl.ioctl(self._file, read_feature, report)
         return bytes(report)
 
