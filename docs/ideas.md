@@ -128,8 +128,11 @@ humming gets in the way").
       way to turn. Moving onto a different target gives a low double knock; a click is felt at most every 0.15 s per
       target; another target coming close gives a short brush of air on its side.
     - First moving run (6 targets, 2 at once, sizes 5.6 to 13.9 degrees, 12 degrees a second): 6 of 6 hit on the body,
-      none on the weak point, 11 misses. 5 of the 11 were off mostly up or down (4 to 11.5 degrees), so a high/low cue
+      none on the weak point, 10 misses. 5 of the 10 were off mostly up or down (4 to 11.5 degrees), so a high/low cue
       (`high_low = 1`) is the next thing to compare, on the same targets (`seed`). User: "mostly solid".
+      The other 5 misses were all to the left of the target (4.2 to 13.3 degrees); with so few this may be chance, but
+      a left/right difference (motor strength, the side blend near the middle, gyro drift) is to be checked. In the log,
+      "left" means the shot went left of the target.
 
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.
