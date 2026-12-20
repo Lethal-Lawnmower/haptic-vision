@@ -281,3 +281,12 @@ strength = 0.9  # strength of the effect, 0.1 to 1
 kind_seconds = 6.0  # how long each kind lasts, 4 to 60
 strength = 0.9  # strength of the effect, 0.1 to 1
 pulses = 45.0  # strokes a second, 20 to 90
+
+[wisp]
+# Idea 51. Free aim by feel: a wisp of air when near, grit on the body, ticks on the weak point. Nothing aims for you.
+targets = 5  # how many targets, 1 to 50
+body_degrees = 10.0  # how wide the body is; smaller is harder, 3 to 40
+point_degrees = 3.0  # how wide the weak point is, 1 to 15
+spread_degrees = 60.0  # how far to either side targets can be, 25 to 170
+reach_degrees = 35.0  # how far from the body the wisp can be felt, 10 to 90
+still = 0.5  # how strong grit and ticks are while you hold still; 0 is silent, 0 to 1

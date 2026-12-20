@@ -45,6 +45,7 @@ class Hum:
         self.target = (150.0, 0.0, 0.5, 0.0)  # Hz, strength, side, wobbles a second
         self._current = numpy.array(self.target)
         self._phase = self._wobble = 0.0
+        self.extra = None  # optional: another continuous source, an object with block(count), mixed in
 
     def set(self, hz: float, strength: float, where: float = MIDDLE, wobble: float = 0.0) -> None:
         self.target = (float(hz), float(strength), float(where), float(wobble))
@@ -58,7 +59,8 @@ class Hum:
         self._phase, self._wobble = phase[-1] % (2 * numpy.pi), swing[-1] % (2 * numpy.pi)
         depth = numpy.minimum(1, wobble)  # a steady tone when the wobble stops
         level = strength * (1 - depth * (0.5 - 0.5 * numpy.cos(swing)))
-        return (level * (numpy.sin(phase) + 0.2 * numpy.sin(2 * phase)) / 1.2)[:, None] * sides(where)
+        tone = (level * (numpy.sin(phase) + 0.2 * numpy.sin(2 * phase)) / 1.2)[:, None] * sides(where)
+        return tone if self.extra is None else tone + self.extra.block(count)
 
 
 class Out:

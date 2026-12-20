@@ -96,6 +96,31 @@ is the vibration and texture itself they want, not the motion control. So the te
 
 Try all five with spoken names: `./haptic-vision idea spring press rattle slip tug --speak`. Options skips to the next.
 
+### Free aim by feel (2026-12-20)
+Asked for while planning aiming haptics for a screen-reader mod of a shooter. The user's aim, in their words: the
+opposite of "auto walk, auto drive, auto play, auto shoot" — to show that blind players can do what sighted players do.
+So nothing here aims, locks or fires for the player; it only gives information. The user also said: no heartbeat for
+now, and the gyro should do the fine aiming. A steady hum when on target was tried in that mod and rejected ("the
+humming gets in the way").
+
+51. Wisp (`ideas/freeaim.py`): turn and tilt the controller to aim; the trigger always fires, hit or miss.
+    - Nearing the target: a wisp of rushing air, narrower and higher the closer you are. It comes from your movement,
+      so it flares as you sweep past and goes quiet when you hold still. Off the body, it is on the side to turn to.
+    - On the body: the air turns into fine grit. On the weak point (top of the body, like a head): crisp ticks join it.
+      Grit and ticks stay faintly while held still (`still`, 0 makes them silent too).
+    - It is one continuous effect whose settings glide (about 60 ms), and the body and point are a little harder to
+      leave than to enter, so the edge never flickers.
+    - Spoken after each shot: "miss", or "body" / "weak point" and the time it took.
+    - `./haptic-vision idea wisp --speak`.
+    - First try (2026-12-20): 5 of 5 targets hit on the body (6.5, 36.8, 5.1, 15.2 and 62.2 s, 22 misses), none on
+      the weak point. User: "a little hard to differentiate when you're actually on the body part". Changed: a click on
+      reaching the body, a soft unclick on leaving, a crisp double tick on reaching the weak point; grit and ticks held
+      still went from 0.35 to 0.5; ticks higher (320 Hz) and a little faster. Misses now print how far off they were
+      (not spoken).
+    - Second try, with those changes: 5 of 5 hit (15.7 s on the weak point, then 10.9, 6.2, 9.8 and 5.4 s on the
+      body) with 1 miss (9 degrees high). Average time 9.6 s, down from 25.3 s; misses 1, down from 22.
+      User: "That one was quite a bit better."
+
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.
 - Silence is a signal. Reward being right with quiet, not more buzzing.

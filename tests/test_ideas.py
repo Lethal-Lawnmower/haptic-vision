@@ -65,8 +65,8 @@ class Session:
 
 class EveryIdeaTests(unittest.TestCase):
     def test_every_number_is_there_once(self):
-        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 51)))
-        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 50)
+        self.assertEqual([idea.number for idea in ideas.IDEAS], list(range(1, 52)))
+        self.assertEqual(len({idea.name for idea in ideas.IDEAS}), 51)
 
     def test_shipped_settings_match_the_normal_values(self):
         self.assertEqual(runner.load_config(), runner.load_config(Path("missing.toml")))
@@ -98,6 +98,81 @@ class EveryIdeaTests(unittest.TestCase):
             out.drone(80 + number, 0.8 if number % 20 < 10 else 0, 0.1 if number % 14 < 7 else 0.9, wobble=number % 5)
             blocks.append(out.hum.block(240))
         self.assertLess(numpy.abs(numpy.diff(numpy.concatenate(blocks), axis=0)).max(), 0.06)
+
+
+class FreeAimTests(unittest.TestCase):
+    """Idea 51: the feel follows the aim smoothly, and nothing aims or fires for the player."""
+
+    def aim(self, session, heading, nose=0.0, ticks=40):
+        for _ in range(ticks):
+            session.tick(heading=heading, nose=nose)
+        return session.idea.texture
+
+    def sweep(self, session, start, end, ticks=40):
+        for number in range(ticks):
+            session.tick(heading=start + (end - start) * number / ticks)
+        return session.idea.texture
+
+    def test_quiet_when_still_off_target_and_trigger_always_free(self):
+        session = Session("wisp")
+        self.assertEqual(session.lock, GUN)
+        texture = self.aim(session, session.idea.target - 25)
+        self.assertEqual(texture.target["air"], 0)
+        self.assertEqual(texture.target["grit"], 0)
+
+    def test_sweeping_near_flares_and_points_the_way(self):
+        session = Session("wisp")
+        target = session.idea.target
+        far = self.sweep(session, target - 45, target - 40).target["air"]
+        near = self.sweep(session, target - 15, target - 10).target
+        self.assertGreater(near["air"], far)
+        self.assertGreater(near["side"], 0.8, "target to the right is felt on the right")
+        self.assertLess(self.sweep(session, target + 15, target + 10).target["side"], 0.2)
+
+    def test_body_turns_to_grit_and_point_adds_ticks(self):
+        session = Session("wisp")
+        idea = session.idea
+        body = self.aim(session, idea.target, idea.target_nose - 3).target
+        self.assertEqual(body["air"], 0)
+        self.assertGreater(body["grit"], 0)
+        self.assertEqual(body["ticks"], 0)
+        point = self.aim(session, idea.target, idea.target_nose + 0.55 * idea.config["body_degrees"] / 2).target
+        self.assertGreater(point["ticks"], 0)
+
+    def test_no_flicker_at_the_edge(self):
+        session = Session("wisp")
+        idea, edge = session.idea, session.idea.config["body_degrees"] / 2
+        self.aim(session, idea.target - edge * 0.9, idea.target_nose)
+        changes, was = 0, idea.on_body
+        for number in range(60):  # trembling across the edge
+            session.tick(heading=idea.target - edge * (1.0 + 0.08 * (-1) ** number), nose=idea.target_nose)
+            changes += idea.on_body != was
+            was = idea.on_body
+        self.assertEqual(changes, 0)
+
+    def test_shots_count_and_misses_are_misses(self):
+        session = Session("wisp", targets=1)
+        idea = session.idea
+        self.aim(session, idea.target - 30)
+        session.tick(heading=idea.target - 30, right=1.0)
+        self.assertIn("miss", session.notes)
+        session.tick(heading=idea.target - 30)
+        self.aim(session, idea.target, idea.target_nose)
+        session.tick(heading=idea.target, nose=idea.target_nose, right=1.0)
+        self.assertTrue(session.finished)
+
+    def test_the_texture_is_smooth_and_safe(self):
+        session = Session("wisp")
+        texture = session.idea.texture
+        texture.set(air=1, air_hz=200, breadth=20, grit=1, ticks=1, side=1)
+        sound = numpy.concatenate([texture.block(240) for _ in range(400)])
+        self.assertTrue(numpy.isfinite(sound).all())
+        self.assertLess(numpy.abs(sound).max(), 2.5)
+        settled = sound[len(sound) // 2 :]  # once the glide to the right is done
+        self.assertLess(numpy.abs(settled[:, 0]).max(), 0.05 * numpy.abs(settled[:, 1]).max())
+        texture.set(air=0, grit=0, ticks=0)
+        quiet = numpy.concatenate([texture.block(240) for _ in range(200)])
+        self.assertLess(numpy.abs(quiet[-2400:]).max(), 0.01)
 
 
 class MaterialTests(unittest.TestCase):
