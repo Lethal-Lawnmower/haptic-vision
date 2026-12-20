@@ -215,7 +215,7 @@ class MovingAimTests(unittest.TestCase):
 
     def test_height_hum_is_heard_higher_above_and_lower_below(self):
         def hum(up):
-            session = Session("wisp", height_hum=1, seed=5)
+            session = Session("wisp", height_hum=1, spatial=0, seed=5)
             enemy = session.idea.enemies[0]
             for _ in range(5):
                 session.tick(heading=enemy.x - 12, nose=enemy.y - up)
@@ -224,6 +224,21 @@ class MovingAimTests(unittest.TestCase):
         self.assertLess(hum(-6)[0], hum(0)[0])
         self.assertGreater(hum(0)[1], 0)
         self.assertEqual(Session("wisp", seed=5).out.hum_heard.target[1], 0, "off unless asked for")
+
+    @unittest.skipUnless(__import__("haptic_vision.spatial").spatial.available(), "Steam Audio is not installed here")
+    def test_height_hum_in_3d_is_louder_on_the_targets_side(self):
+        from haptic_vision import spatial
+        from haptic_vision.ideas.freeaim import HeightTone
+        tone = HeightTone(numpy.random.default_rng(1))
+        tone.set(220, 0.5)
+        placed = spatial.Binaural(tone, 240)
+        def levels(right):
+            placed.place(right, 0)
+            sound = numpy.concatenate([placed.block(240) for _ in range(60)])[-4800:]
+            return numpy.sqrt((sound**2).mean(0))
+        left_side, right_side = levels(-30), levels(30)
+        self.assertGreater(left_side[0], left_side[1])
+        self.assertGreater(right_side[1], right_side[0])
 
     def test_moving_onto_another_target_feels_different(self):
         session = Session("wisp", at_once=2, seed=9)

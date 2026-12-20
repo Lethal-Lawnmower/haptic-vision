@@ -41,7 +41,8 @@ beats and sounds with them, to actual music, and then to motion. The rest is his
 | Triggers | A bow that gets harder to draw, a gun with a trigger wall, a machine gun that kicks |
 | Music | MIDI files, with a different feel for each instrument |
 | Games | [Bejeweled 3](https://github.com/Lethal-Lawnmower/Bejeweled3-Access): gems explode, then land one by one, on the side and at the height where they fall |
-| More ideas | [50 numbered ideas](docs/ideas.md), from lock-on clicks and wall sensing to a marble maze |
+| Aiming | Free aim in a shooter by feel and sound, with no auto-aim: see [below](#aiming-by-feel-and-sound) |
+| More ideas | [51 numbered ideas](docs/ideas.md), from lock-on clicks and wall sensing to a marble maze |
 
 The numbered ideas are small demonstrations for games to borrow from. Most have only been tested by simulated players
 so far.
@@ -71,6 +72,34 @@ faster means closer.
 
 You can already feel a released example in [Bejeweled 3 Access](https://github.com/Lethal-Lawnmower/Bejeweled3-Access),
 where gems explode and land in your hands.
+
+### Aiming by feel and sound
+
+The accessibility mods I am building aim to do the opposite of "auto everything": no auto-aim, auto-walk or
+auto-shoot. The player does the skill, and the mod only gives information, to show that blind players can do what
+sighted players do.
+
+[Idea 51](docs/ideas.md#free-aim-by-feel-2026-12-20) tests free aiming in a first- or third-person shooter. It was
+made with the Claude session working on my Resident Evil 2 screen-reader mod, for aiming in that game. You aim by
+turning and tilting the controller (gyro), and the trigger always fires, hit or miss:
+
+- near a target, a wisp of air that flares as you sweep past it, on the side to turn to;
+- a click when the sights land on a body, fine grit while on it, and crisp ticks on the weak point;
+- a quiet hum in the headset whose pitch says whether the target is above or below the sights. It can be placed
+  in 3D with [Steam Audio](https://valvesoftware.github.io/steam-audio/), or just lean left or right for anyone
+  who would rather not use 3D sound. Both worked well.
+
+Results on a real DualSense, from one player (me), with the same six moving targets of different sizes, two at a time:
+
+| Round | Misses | Average time to hit |
+|---|---|---|
+| Feel only | 10 | 16.8 s |
+| Height as pitch in the hands | 6 | 30.9 s |
+| Height hum in the headset | 4 | 8.0 s |
+| Height hum in 3D (Steam Audio) | 1 | 6.9 s |
+
+This is one person on the same targets each time, so some of the gain is practice. Feeling the height in the hands
+did not help; hearing it did.
 
 ## Getting started
 

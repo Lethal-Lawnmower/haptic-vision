@@ -143,6 +143,13 @@ humming gets in the way").
       Average time to hit 8.0 s (A 16.8, B 30.9). User: "so much better ... That was great." They took it for
       spatialized sound; it is only a slight left/right lean (equal-power, 0.2 to 0.8), not 3D audio. The targets
       were the same in all three runs, so part of the gain may be practice: a run without the hum would show how much.
+    - The user uses Steam Audio for 3D sound, so the height hum can now be placed at the target's real direction
+      around the head (`spatial = 1`, `haptic_vision/spatial.py`). Steam Audio is not included: put its Linux library
+      (4.8) at `~/.local/share/haptic-vision/libphonon.so` or name it in `HAPTIC_VISION_PHONON`; without it the hum
+      only leans left or right. A plain tone gave 3D sound nothing to shape (no overtones), so the hum now has
+      soft overtones and a breath of air; the pitch still says the height.
+    - Run D, height hum in 3D: 6 of 6 hit, 1 miss, average 6.9 s (1.8, 4.2, 2.8, 7.1, 4.7 and 20.6 s). User: both the
+      3D hum and the plain one are "good and great options", the plain one for anyone who does not like Steam Audio.
 
 ## Rules that keep it usable
 - One question per channel: side is where, speed is how far, trigger is yes or no.

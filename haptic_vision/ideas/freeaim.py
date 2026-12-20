@@ -13,10 +13,11 @@ from dataclasses import dataclass
 
 import numpy
 
+from .. import spatial
 from ..feel import SAMPLE_RATE as RATE
 from ..textures import sides
 from ..trigger_demo import gunshot
-from .base import GUN, Idea, air, chime, click, clunk, failure, joined, rest, tap, unclick
+from .base import GUN, MIDDLE, Idea, air, chime, click, clunk, failure, joined, rest, tap, unclick
 
 GLIDE = 0.06  # seconds for a change in the feel to mostly happen, so edges never stutter
 
@@ -82,6 +83,34 @@ class Texture:
         return out[:count]
 
 
+class HeightTone:
+    """A soft, reedy hum with a breath of air in it. A plain sine has nothing above its own pitch for 3D sound to
+    shape, so up and down could not be heard; these overtones and the air give Steam Audio something to work on."""
+
+    OVERTONES = numpy.arange(1, 13)
+    WEIGHTS = 1 / OVERTONES**1.3 / numpy.sum(1 / OVERTONES**1.3)
+
+    def __init__(self, random):
+        self.random = random
+        self.target = self.now = (220.0, 0.0)
+        self.phase = 0.0
+
+    def set(self, hz: float, strength: float, where: float = MIDDLE) -> None:
+        self.target = (float(hz), float(strength))
+
+    def block(self, count: int):
+        mix = 1 - math.exp(-count / (GLIDE * RATE))
+        start = self.now
+        self.now = tuple(a + mix * (b - a) for a, b in zip(self.now, self.target))
+        hz, strength = (numpy.linspace(a, b, count) for a, b in zip(start, self.now))
+        phase = self.phase + 2 * numpy.pi * numpy.cumsum(hz) / RATE
+        self.phase = phase[-1] % (2 * numpy.pi)
+        tone = numpy.sin(numpy.outer(phase, self.OVERTONES)) @ self.WEIGHTS
+        breath = 0.12 * self.random.normal(size=count)
+        mono = strength * (tone + breath)
+        return numpy.column_stack([mono, mono]) / math.sqrt(2)
+
+
 @dataclass
 class Enemy:
     number: int
@@ -118,6 +147,7 @@ class FreeAim(Idea):
         "near_still": (0.0, 0, 0.4, "a faint wisp kept within a few degrees of a body even when still; 0 is none"),
         "high_low": (0, 0, 1, "1: the wisp is higher in pitch when the target is above the sights, lower when below"),
         "height_hum": (0.0, 0, 1, "a soft hum in the headset near a target: higher when it is above the sights, lower below"),
+        "spatial": (1, 0, 1, "1: the height hum is placed in 3D with Steam Audio, if a copy of it is found"),
         "seed": (0, 0, 1000000, "the same number gives the same targets, to compare runs; 0 is new each time"),
     }
 
@@ -132,6 +162,15 @@ class FreeAim(Idea):
         self.enemies: list[Enemy] = []
         self.focus, self.on_body, self.on_point = None, False, False
         self.off = (0.0, 0.0)
+        self.binaural = None
+        if self.config["height_hum"] and self.config["spatial"]:
+            if spatial.available():
+                self.height_tone = HeightTone(self.random)
+                self.binaural = spatial.Binaural(self.height_tone, 240)
+                out.hum_heard.extra = self.binaural
+                print("  (height hum placed in 3D with Steam Audio)", flush=True)
+            else:
+                print("  (Steam Audio not found, so the height hum only leans left or right)", flush=True)
         self.fill(player)
 
     # Kept for tests and simple use: the first target's place.
@@ -221,10 +260,16 @@ class FreeAim(Idea):
         level = self.config["height_hum"]
         if not level or self.on_body:
             out.hum_heard.set(220, 0)
+            if self.binaural:
+                self.height_tone.set(220, 0)
             return
         near = 1 - min(1.0, max(0.0, gap) / self.config["reach_degrees"])
         hz = 220 * 2 ** (7 / 12 * max(-1.0, min(1.0, up / 8)))
         side = 0.5 + 0.3 * max(-1.0, min(1.0, across / 15))  # leans a little, never hard to one ear
+        if self.binaural:  # at the target's real place around your head
+            self.height_tone.set(hz, 0.5 * level * near**2, MIDDLE)
+            self.binaural.place(across, up)
+            return
         out.hum_heard.set(hz / 3, 0.35 * level * near**2, side)  # the heard hum plays three times the pitch it is given
 
     def edges(self, player, out, enemy, was_body, was_point, switched):
