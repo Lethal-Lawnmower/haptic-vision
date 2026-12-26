@@ -101,6 +101,7 @@ struct Sink {
 struct PadOutput::State {
     LogLine log;
     Engine* engine;
+    Choice* choice;
     mutable std::mutex lock;
     std::condition_variable change;
     bool wanted = false, open = false;  // guarded by the lock
@@ -117,7 +118,7 @@ struct PadOutput::State {
 
     // The same trouble is told once, not at every retry.
     void Problem(const std::string& text) {
-        if (text == lastProblem) return;
+        if (text == lastProblem || choice->Holder() == HV_STEAM_CONTROLLER) return;
         lastProblem = text;
         log("haptics: %s", text.c_str());
     }
@@ -209,6 +210,7 @@ struct PadOutput::State {
             if (!PA_STREAM_IS_GOOD(state)) return Problem("could not start the DualSense's sound");
             if (!Turn(loop, 100)) return;
         }
+        if (!choice->Take(HV_DUALSENSE)) return;
         FullVolume full(haveAlsa ? &alsa : nullptr, question->sink.card);
         log("haptics: playing on '%s'%s", question->sink.name.c_str(),
             question->sink.muted ? ". It is MUTED in the desktop's sound settings, so nothing can be felt" : "");
@@ -242,7 +244,7 @@ struct PadOutput::State {
                 asking = pulse.pa_context_get_sink_info_by_index(context, question->sink.index, Refresh, question);
                 nextLook = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
             }
-            if (!Turn(loop, 50)) break;
+            if (!Turn(loop, 50) || !choice->Keep(HV_DUALSENSE)) break;
         }
         if (asking) pulse.pa_operation_unref(asking);
         {
@@ -250,7 +252,8 @@ struct PadOutput::State {
             open = false;
         }
         engine->Close();
-        if (Wanted()) Problem("the DualSense went away");
+        if (!choice->Keep(HV_DUALSENSE)) log("haptics: let the DualSense go, for the Steam Controller");
+        else if (Wanted()) Problem("the DualSense went away");
         else log("haptics: let the DualSense go");
     }
 
@@ -262,10 +265,16 @@ struct PadOutput::State {
     }
 
     void Run() {
-        if (!pulse.Load()) return log("haptics: off, because libpulse.so.0 is not on this system");
+        if (!pulse.Load()) {
+            choice->Done(HV_DUALSENSE);
+            return log("haptics: off on the DualSense, because libpulse.so.0 is not on this system");
+        }
         haveAlsa = alsa.Load();
         for (;;) {
-            if (Wanted()) PlayUntilDone();
+            if (Wanted()) {
+                PlayUntilDone();
+                choice->Done(HV_DUALSENSE);
+            }
             std::unique_lock<std::mutex> hold(lock);
             if (wanted) change.wait_for(hold, std::chrono::seconds(3), [this] { return !wanted; });
             else change.wait(hold, [this] { return wanted; });
@@ -273,14 +282,16 @@ struct PadOutput::State {
     }
 };
 
-PadOutput::PadOutput(LogLine log, Engine* engine) : state_(new State) {
+PadOutput::PadOutput(LogLine log, Engine* engine, Choice* choice) : state_(new State) {
     state_->log = log;
     state_->engine = engine;
+    state_->choice = choice;
     std::thread([state = state_] {
         try {
             state->Run();
         } catch (const std::exception& error) {  // a fault here must cost only the haptics, never the game
             state->log("haptics: off for this session (%s)", error.what());
+            state->choice->Done(HV_DUALSENSE);
             state->engine->Close();
         }
     }).detach();

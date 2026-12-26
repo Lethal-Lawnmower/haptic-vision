@@ -291,6 +291,16 @@ void Engine::Master(double strength) {
     master_.Set(strength >= 0 ? std::min(strength, 1.0) : 0, 0.05 * kSampleRate);
 }
 
+double Engine::Loudness() {
+    std::lock_guard<std::recursive_mutex> hold(lock_);
+    return master_.to;
+}
+
+bool Engine::Paused() {
+    std::lock_guard<std::recursive_mutex> hold(lock_);
+    return paused_;
+}
+
 hv_sound Engine::Keep(Sound sound) {
     std::lock_guard<std::recursive_mutex> hold(lock_);
     sounds_[++lastSound_] = std::make_shared<const Sound>(std::move(sound));

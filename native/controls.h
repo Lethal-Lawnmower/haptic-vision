@@ -51,6 +51,10 @@ public:
     virtual int Read(uint8_t* report, int milliseconds) = 0;
 };
 PadFile* OpenPad();  // null if there is none
+// The same for the haptics of a 2026 Steam Controller, on a cable. Looking does not open it: on Linux without Steam, the
+// system takes its ordinary game controller away for as long as somebody has it open.
+bool SteamPadThere();
+PadFile* OpenSteamPad();
 
 class Controls {
 public:

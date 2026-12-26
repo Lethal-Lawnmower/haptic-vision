@@ -5,7 +5,9 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <fstream>
+#include <initializer_list>
 #include <sstream>
 #include <string>
 
@@ -37,23 +39,42 @@ private:
 
 }  // namespace
 
-PadFile* OpenPad() {
+namespace {
+
+// The first controller with one of these ids, such as /dev/hidraw3, or nothing.
+std::string Find(std::initializer_list<const char*> ids) {
     glob_t found = {};
-    int file = -1;
+    std::string device;
     if (glob("/sys/class/hidraw/hidraw*/device/uevent", 0, nullptr, &found) == 0)
-        for (size_t i = 0; i < found.gl_pathc && file < 0; ++i) {
+        for (size_t i = 0; i < found.gl_pathc && device.empty(); ++i) {
             const std::string path = found.gl_pathv[i];
             std::stringstream text;
             text << std::ifstream(path).rdbuf();
-            // 0003 is USB. The DualSense, then the DualSense Edge.
-            if (text.str().find("HID_ID=0003:0000054C:00000CE6") == std::string::npos &&
-                text.str().find("HID_ID=0003:0000054C:00000DF2") == std::string::npos)
-                continue;
+            const std::string all = text.str();
+            if (std::none_of(ids.begin(), ids.end(), [&](const char* id) { return all.find(id) != std::string::npos; })) continue;
             const size_t from = path.find("hidraw/") + 7;
-            file = open(("/dev/" + path.substr(from, path.find('/', from) - from)).c_str(), O_RDWR | O_CLOEXEC);
+            device = "/dev/" + path.substr(from, path.find('/', from) - from);
         }
     globfree(&found);
+    return device;
+}
+
+PadFile* Open(const std::string& device) {
+    const int file = device.empty() ? -1 : open(device.c_str(), O_RDWR | O_CLOEXEC);
     return file < 0 ? nullptr : new LinuxPad(file);
 }
+
+// 0003 is USB.
+std::string FindSteamPad() { return Find({"HID_ID=0003:000028DE:00001302"}); }
+
+}  // namespace
+
+PadFile* OpenPad() {
+    return Open(Find({"HID_ID=0003:0000054C:00000CE6", "HID_ID=0003:0000054C:00000DF2"}));  // DualSense, DualSense Edge
+}
+
+bool SteamPadThere() { return !FindSteamPad().empty(); }
+
+PadFile* OpenSteamPad() { return Open(FindSteamPad()); }
 
 }  // namespace haptics

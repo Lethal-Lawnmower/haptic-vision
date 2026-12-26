@@ -7,6 +7,7 @@ extern "C" {
 
 #include <algorithm>
 #include <cstring>
+#include <memory>
 
 #include "controls.h"
 
@@ -65,7 +66,21 @@ private:
     bool waiting_ = false;
 };
 
-PadFile* TryPath(const wchar_t* path) {
+// What makes a device the one we want.
+using Fits = bool (*)(const HIDD_ATTRIBUTES& id, const HIDP_CAPS& sizes);
+
+// 64 bytes means USB; over Bluetooth the reports are longer and laid out differently.
+bool IsDualSense(const HIDD_ATTRIBUTES& id, const HIDP_CAPS& sizes) {
+    return id.VendorID == 0x054C && (id.ProductID == 0x0CE6 || id.ProductID == 0x0DF2) && sizes.InputReportByteLength == 64 &&
+           sizes.UsagePage == 1 && sizes.Usage == 5;
+}
+
+// It is also a mouse and a keyboard. Its haptics are in the part of Valve's own.
+bool IsSteamController(const HIDD_ATTRIBUTES& id, const HIDP_CAPS& sizes) {
+    return id.VendorID == 0x28DE && id.ProductID == 0x1302 && sizes.UsagePage == 0xFF00 && sizes.OutputReportByteLength == 64;
+}
+
+PadFile* TryPath(const wchar_t* path, Fits fits) {
     HANDLE file = CreateFileW(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
                               FILE_FLAG_OVERLAPPED, nullptr);
     if (file == INVALID_HANDLE_VALUE) return nullptr;
@@ -73,21 +88,17 @@ PadFile* TryPath(const wchar_t* path) {
     id.Size = sizeof id;
     PHIDP_PREPARSED_DATA layout = nullptr;
     HIDP_CAPS sizes = {};
-    if (HidD_GetAttributes(file, &id) && id.VendorID == 0x054C && (id.ProductID == 0x0CE6 || id.ProductID == 0x0DF2) &&
-        HidD_GetPreparsedData(file, &layout)) {
+    if (HidD_GetAttributes(file, &id) && HidD_GetPreparsedData(file, &layout)) {
         HidP_GetCaps(layout, &sizes);
         HidD_FreePreparsedData(layout);
-        // 64 bytes means USB; over Bluetooth the reports are longer and laid out differently.
-        if (sizes.InputReportByteLength == 64 && sizes.UsagePage == 1 && sizes.Usage == 5)
+        if (fits(id, sizes))
             return new WindowsPad(file, sizes.InputReportByteLength, sizes.OutputReportByteLength, sizes.FeatureReportByteLength);
     }
     CloseHandle(file);
     return nullptr;
 }
 
-}  // namespace
-
-PadFile* OpenPad() {
+PadFile* Open(Fits fits) {
     GUID hid;
     HidD_GetHidGuid(&hid);
     HDEVINFO set = SetupDiGetClassDevsW(&hid, nullptr, nullptr, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
@@ -102,10 +113,18 @@ PadFile* OpenPad() {
         std::vector<BYTE> room(size);
         auto* detail = reinterpret_cast<SP_DEVICE_INTERFACE_DETAIL_DATA_W*>(room.data());
         detail->cbSize = sizeof *detail;
-        if (SetupDiGetDeviceInterfaceDetailW(set, &device, detail, size, nullptr, nullptr)) pad = TryPath(detail->DevicePath);
+        if (SetupDiGetDeviceInterfaceDetailW(set, &device, detail, size, nullptr, nullptr)) pad = TryPath(detail->DevicePath, fits);
     }
     SetupDiDestroyDeviceInfoList(set);
     return pad;
 }
+
+}  // namespace
+
+PadFile* OpenPad() { return Open(IsDualSense); }
+
+PadFile* OpenSteamPad() { return Open(IsSteamController); }
+
+bool SteamPadThere() { return std::unique_ptr<PadFile>(OpenSteamPad()) != nullptr; }  // shared, so nobody notices
 
 }  // namespace haptics

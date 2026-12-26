@@ -54,6 +54,28 @@ hv_hold(0);
 - `hv_sound_new` takes samples from memory, and `hv_play` plays some once.
 - `hv_custom` calls your function for more samples while it plays. It must be quick and must not wait for the game.
 
+## The Steam Controller (2026)
+It works without changes: every voice is felt in its grips, a little softened so that it feels like on a DualSense. If both
+are connected the DualSense plays, unless you call `hv_prefer(HV_STEAM_CONTROLLER)`. It has no trigger effects, and
+`hv_read` does not read it yet.
+
+It has two more motors, under the trackpads. They play short tones, apart from the mix, and are good for what the player
+should not confuse with the world:
+
+```c
+if (!hv_touch_tone(HV_LEFT, 170, 0.03f, 1, 0))      /* turn left: a short pulse under the left thumb */
+    hv_tap(180, 0.018f, 0.6f, 0);                   /* no Steam Controller, so in the left hand */
+```
+
+- Players often have their thumbs on the sticks. A trackpad is then felt through the shell: that it plays, its rhythm and
+  its pitch come through, but not which side. If the side matters, play something in that grip as well.
+- It must be connected by cable. The wireless puck and Bluetooth do not work yet.
+- **Under Proton** the game cannot reach it unless these are set for the game, for example in its launch options:
+  `PROTON_ENABLE_HIDRAW=0x28DE/0x1302`, `SDL_JOYSTICK_HIDAPI_STEAM=0` (otherwise the game sees two controllers), and
+  `SDL_GAMECONTROLLER_IGNORE_DEVICES` without `0x28de/0x1302`. Steam fills that last one when it starts a game, so a
+  small script has to take it out.
+- **On Linux without Steam**, the system stops offering it as an ordinary game controller while the library has it open.
+
 ## Triggers
 A trigger keeps its effect until you change it, and `hv_stop` releases both.
 - `hv_trigger_resist`: pushes back from a point on. A brake.

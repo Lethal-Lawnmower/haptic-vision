@@ -19,6 +19,11 @@ namespace HapticVision
 
     public enum Trigger { Left, Right, Both }
 
+    /// <summary>A trackpad of the Steam Controller.</summary>
+    public enum Touch { Left, Right, Both }
+
+    public enum Controller { None, DualSense, SteamController }
+
     [Flags]
     public enum Buttons : uint
     {
@@ -92,6 +97,10 @@ namespace HapticVision
         public static void Stop() => Native.hv_stop();
         /// <summary>True when effects can be felt now.</summary>
         public static bool Ready => Native.hv_ready() != 0;
+        /// <summary>The controller that plays now.</summary>
+        public static Controller Playing => (Controller)Native.hv_controller();
+        /// <summary>Which one plays when both are connected.</summary>
+        public static void Prefer(Controller controller) => Native.hv_prefer((int)controller);
         public static int Version => Native.hv_version();
 
         /// <summary>The latest news, for the log: which controller, or why there is none.</summary>
@@ -165,6 +174,13 @@ namespace HapticVision
         public static bool TriggerWall(Trigger which, int start, int end, int strength) => Native.hv_trigger_wall((int)which, start, end, strength) != 0;
         /// <summary>Hammer against the finger in the given zones, rate times a second.</summary>
         public static bool TriggerHammer(Trigger which, byte[] ten, int rate) => ten != null && ten.Length == 10 && Native.hv_trigger_hammer((int)which, ten, rate) != 0;
+        /// <summary>A tone under a thumb, on a Steam Controller. False if none is playing: use the grips then.</summary>
+        public static bool TouchTone(Touch which, float hz, float seconds, float strength, float delay = 0f) => Native.hv_touch_tone((int)which, hz, seconds, strength, delay) != 0;
+        /// <summary>From one pitch to another, starting and ending softly.</summary>
+        public static bool TouchSlide(Touch which, float fromHz, float toHz, float seconds, float strength, float delay = 0f) => Native.hv_touch_slide((int)which, fromHz, toHz, seconds, strength, delay) != 0;
+        public static bool TouchClick(Touch which, bool strong, float strength, float delay = 0f) => Native.hv_touch_click((int)which, strong ? 1 : 0, strength, delay) != 0;
+        /// <summary>Ends what plays on the trackpads and forgets what is still to come.</summary>
+        public static void TouchEnd() => Native.hv_touch_end();
         public static bool TriggerRaw(Trigger which, byte[] eleven) => eleven != null && eleven.Length == 11 && Native.hv_trigger_raw((int)which, eleven) != 0;
 
         /// <summary>The newest reading of the controller's buttons, sticks and movement. False if there is none yet.</summary>
@@ -199,6 +215,12 @@ namespace HapticVision
         [DllImport(Dll, CallingConvention = C)] internal static extern void hv_start();
         [DllImport(Dll, CallingConvention = C)] internal static extern void hv_stop();
         [DllImport(Dll, CallingConvention = C)] internal static extern int hv_ready();
+        [DllImport(Dll, CallingConvention = C)] internal static extern void hv_prefer(int controller);
+        [DllImport(Dll, CallingConvention = C)] internal static extern int hv_controller();
+        [DllImport(Dll, CallingConvention = C)] internal static extern int hv_touch_tone(int which, float hz, float seconds, float strength, float delay);
+        [DllImport(Dll, CallingConvention = C)] internal static extern int hv_touch_slide(int which, float fromHz, float toHz, float seconds, float strength, float delay);
+        [DllImport(Dll, CallingConvention = C)] internal static extern int hv_touch_click(int which, int strong, float strength, float delay);
+        [DllImport(Dll, CallingConvention = C)] internal static extern void hv_touch_end();
         [DllImport(Dll, CallingConvention = C)] internal static extern int hv_status(byte[] text, int size);
         [DllImport(Dll, CallingConvention = C)] internal static extern void hv_set(int voice, int setting, float value, float seconds);
         [DllImport(Dll, CallingConvention = C)] internal static extern float hv_get(int voice, int setting);

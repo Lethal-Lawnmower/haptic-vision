@@ -87,6 +87,8 @@ public:
     void Hold(bool on);
     void EndAll(double seconds);
     void Master(double strength);
+    double Loudness();  // the last strength given to Master
+    bool Paused();
 
     hv_sound Keep(Sound sound);
     std::shared_ptr<const Sound> Find(hv_sound sound);
