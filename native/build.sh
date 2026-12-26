@@ -6,7 +6,7 @@
 # files (see guide.md); clang and lld then build against those. Without it, it needs a Linux as new as this one.
 set -e
 cd "$(dirname "$0")"
-COMMON="engine.cpp effects.cpp library.cpp controls.cpp haptic_vision.cpp"
+COMMON="engine.cpp effects.cpp library.cpp controls.cpp steam_pad.cpp haptic_vision.cpp"
 FLAGS="-std=c++17 -O2 -Wall -Wextra"
 
 windows() {

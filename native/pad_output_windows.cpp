@@ -154,6 +154,7 @@ struct PadOutput::State {
     LogLine log;
     CRITICAL_SECTION lock;
     Engine* engine;
+    Choice* choice;
     HANDLE change = nullptr;   // Start or Stop was called
     // Guarded by the lock:
     bool wanted = false, open = false, broken = false;
@@ -163,7 +164,7 @@ struct PadOutput::State {
 
     // The same trouble is logged once, not at every retry.
     void Problem(const std::string& text) {
-        if (text == lastProblem) return;
+        if (text == lastProblem || choice->Holder() == HV_STEAM_CONTROLLER) return;
         lastProblem = text;
         log("haptics: %s", text.c_str());
     }
@@ -284,6 +285,11 @@ struct PadOutput::State {
             return Problem("could not start the DualSense's sound (error " + std::to_string(static_cast<long>(result)) + ")");
         }
 
+        if (!choice->Take(HV_DUALSENSE)) {
+            CloseHandle(ready);
+            return;
+        }
+
         // The motors follow the device's volume. Raise it while playing, unless Windows also
         // sends ordinary sound (perhaps a screen reader) to the pad: that would get louder too.
         const bool isDefault = IsDefault(all.Get(), pad.Get());
@@ -310,7 +316,7 @@ struct PadOutput::State {
         }
         engine->Open();
         result = client->Start();
-        while (SUCCEEDED(result) && Wanted()) {
+        while (SUCCEEDED(result) && Wanted() && choice->Keep(HV_DUALSENSE)) {
             UINT32 padding = 0;
             result = client->GetCurrentPadding(&padding);
             if (FAILED(result)) break;
@@ -340,12 +346,16 @@ struct PadOutput::State {
         CloseHandle(ready);
         if (FAILED(result)) Problem("the DualSense went away (error " + std::to_string(static_cast<long>(result)) + ")");
         else if (!Wanted()) log("haptics: let the DualSense go");
+        else if (!choice->Keep(HV_DUALSENSE)) log("haptics: let the DualSense go, for the Steam Controller");
     }
 
     void PlayForever() {
         CoInitializeEx(nullptr, COINIT_MULTITHREADED);
         for (;;) {
-            if (Wanted()) PlayUntilDone();
+            if (Wanted()) {
+                PlayUntilDone();
+                choice->Done(HV_DUALSENSE);
+            }
             WaitForSingleObject(change, Wanted() ? kRetryMs : INFINITE);
         }
     }
@@ -363,15 +373,17 @@ struct PadOutput::State {
         }
         Lock hold(&self->lock);
         self->wanted = self->open = false;
+        self->choice->Done(HV_DUALSENSE);
         self->broken = true;
         self->engine->Close();
         return 0;
     }
 };
 
-PadOutput::PadOutput(LogLine log, Engine* engine) : state_(new State) {
+PadOutput::PadOutput(LogLine log, Engine* engine, Choice* choice) : state_(new State) {
     state_->log = log;
     state_->engine = engine;
+    state_->choice = choice;
     InitializeCriticalSection(&state_->lock);
     state_->change = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     HANDLE player = CreateThread(nullptr, 0, State::Thread<&State::PlayForever>, state_, 0, nullptr);

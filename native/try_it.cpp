@@ -98,7 +98,7 @@ int main(int count, char** words) {
     hv_status(text, sizeof text);
     Say(text);
     int result = 1;
-    if (!hv_ready()) Say("No controller to play on. Connect a DualSense by USB cable.");
+    if (!hv_ready()) Say("No controller to play on. Connect a DualSense or a 2026 Steam Controller by USB cable.");
     else if (!std::strcmp(what, "read")) Read(), result = 0;
     else if (*what) result = PlayOne(what, count > 2 ? static_cast<float>(std::atof(words[2])) : 0.5f);
     else Tour(), result = 0;

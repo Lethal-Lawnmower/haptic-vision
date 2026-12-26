@@ -4,6 +4,7 @@
 // and 4 are the left and right motors. No other sound device is ever used, and the controller is never written to.
 // pad_output_windows.cpp began as the one in Bejeweled 3 Access; facts and sources: that project's docs/haptics.md.
 
+#include "choice.h"
 #include "engine.h"
 
 namespace haptics {
@@ -12,7 +13,7 @@ class PadOutput {
 public:
     // `log` takes one line and must be safe to call from any thread.
     using LogLine = void (*)(const char* format, ...);
-    PadOutput(LogLine log, Engine* engine);
+    PadOutput(LogLine log, Engine* engine, Choice* choice);
 
     // Opens the pad if needed and keeps looking for it until Stop. Returns at once.
     void Start();

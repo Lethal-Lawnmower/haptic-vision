@@ -1,4 +1,5 @@
-/* Haptic Vision for games, on Windows and Linux: make a PS5 DualSense connected by USB cable feel things.
+/* Haptic Vision for games, on Windows and Linux: make a PS5 DualSense or a 2026 Steam Controller, connected by USB cable,
+ * feel things.
  * The same functions work on both. docs: native/README.md and native/guide.md.
  *
  * Every function returns at once except hv_stop, and all may be called from any thread.
@@ -7,7 +8,8 @@
  * strength: 0 to 1. Up to 4 is accepted and pushes harder, at the cost of detail.
  * Pitch:    hands feel best from about 60 Hz (a thud) to 330 Hz (a tick).
  *
- * The normal sound device is never used. Nothing is written to the controller itself unless you use the triggers.
+ * The normal sound device is never used. Nothing is written to a DualSense itself unless you use the triggers. A Steam
+ * Controller has no sound device, so there everything is written to it.
  */
 #ifndef HAPTIC_VISION_H
 #define HAPTIC_VISION_H
@@ -30,7 +32,7 @@ extern "C" {
 
 /* ---- Starting and stopping ------------------------------------------------------------------------------- */
 
-/* 300 for this version, 0.3.0. A library without this function is 0.1. */
+/* 500 for this version, 0.5.0. A library without this function is 0.1. */
 HV_API int HV_CALL hv_version(void);
 /* Call once when the game starts. The controller may be plugged in later, or again. */
 HV_API void HV_CALL hv_start(void);
@@ -39,6 +41,11 @@ HV_API void HV_CALL hv_start(void);
 HV_API void HV_CALL hv_stop(void);
 /* 1 when effects can be felt now, otherwise 0. */
 HV_API int HV_CALL hv_ready(void);
+/* Which controller plays when both are connected. The DualSense, unless you say otherwise; may change at any time. */
+enum { HV_DUALSENSE = 1, HV_STEAM_CONTROLLER = 2 };
+HV_API void HV_CALL hv_prefer(int controller);
+/* The one that plays now, or 0. */
+HV_API int HV_CALL hv_controller(void);
 /* Copies the latest news (such as why the controller was not found) as UTF-8 text.
  * Returns how many bytes it needs, with the closing zero. */
 HV_API int HV_CALL hv_status(char* text, int size);
@@ -163,6 +170,22 @@ HV_API int HV_CALL hv_trigger_wall(int which, int start, int end, int strength);
 HV_API int HV_CALL hv_trigger_hammer(int which, const unsigned char* ten_strengths, int rate);
 /* The controller's own eleven bytes, for effects this library has no name for. Not checked. */
 HV_API int HV_CALL hv_trigger_raw(int which, const unsigned char* eleven_bytes);
+
+/* ---- Trackpads (Steam Controller) ------------------------------------------------------------------------ */
+
+/* Short tones under the thumbs, apart from everything above: voices are felt in the grips. HV_LEFT, HV_RIGHT or
+ * HV_BOTH. strength 1 is clean; about 2 begins to sound rough, and up to 4 is accepted. `delay` seconds later than now,
+ * so you can lay out a rhythm. A new one ends what that trackpad was playing. They start about 20 ms after the call,
+ * voices about 40 ms, so give a tone that belongs to a voice a delay of 0.02.
+ * hv_master holds for them too, and hv_pause(0, 1) ends them; while everything is paused, new ones are left out.
+ * All return 0 while no Steam Controller plays: use the grips then. */
+HV_API int HV_CALL hv_touch_tone(int which, float hz, float seconds, float strength, float delay);
+/* From one pitch to another. It starts and ends softly. */
+HV_API int HV_CALL hv_touch_slide(int which, float from_hz, float to_hz, float seconds, float strength, float delay);
+/* The controller's own click, such as Steam uses for menus. */
+HV_API int HV_CALL hv_touch_click(int which, int strong, float strength, float delay);
+/* End them, and forget those still to come. */
+HV_API void HV_CALL hv_touch_end(void);
 
 /* ---- Reading the controller (DualSense) ------------------------------------------------------------------ */
 

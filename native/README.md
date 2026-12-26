@@ -1,7 +1,7 @@
 # Haptic Vision for games
 
-One library that lets a game or mod play on a PS5 DualSense connected by USB cable, on **Windows and Linux**, with the
-same functions on both. Players install nothing else.
+One library that lets a game or mod play on a PS5 DualSense or a 2026 Steam Controller connected by USB cable, on
+**Windows and Linux**, with the same functions on both. Players install nothing else.
 
 | System | File |
 | --- | --- |
@@ -14,6 +14,10 @@ For a Windows game running through Proton, use the Windows file.
 **What you can do:** play 51 ready-made effects; start 31 lasting ones (gravel, engine, rain, rope and so on) and steer
 them while they play; build your own from tone, grit, air and knocks; play your own samples or `.wav` files; make the
 vibration yourself in a callback; set the triggers' resistance; read the buttons, touchpad and movement.
+
+**Steam Controller, 2026-12-26 (0.5.0):** tested with a pretend controller (`tests/test_native_steam.py`) and played on a
+real one by a blind player: the Linux file directly, and footsteps, rain, landings and trackpad tones were judged good.
+The Windows file finds and opens it under Proton. **Not run on Windows itself, nor in a game, yet.**
 
 **State, 2026-12-14 (0.3.0):**
 - Linux: tested without a controller (`tests/test_native.py`) and played on a real DualSense, from C and C#.
@@ -78,9 +82,9 @@ The [guide](guide.md) explains everything else. Any language that can call C fun
 `status` names the first three problems when it sees them.
 
 ## Files and licence
-`engine` mixes, `library` holds the ready-made effects, `pad_output_*` plays to the controller and `controls*` handles
-triggers, buttons and movement. Building is explained at the end of the [guide](guide.md). `effects.*` came from
-Bejeweled 3 Access, as did the start of `pad_output_windows.cpp`; that mod keeps its own copies.
+`engine` mixes, `library` holds the ready-made effects, `pad_output_*` plays to a DualSense, `steam_pad` to a Steam
+Controller, `choice.h` says which of the two, and `controls*` handles triggers, buttons and movement. Building is
+explained at the end of the [guide](guide.md). `effects.*` came from Bejeweled 3 Access, as did the start of `pad_output_windows.cpp`; that mod keeps its own copies.
 
 GPL 3 (version 3 only), like the rest of Haptic Vision: a game or mod that includes this must share its source under a
 compatible licence. The Windows files contain GCC runtime code (GPL 3 with the GCC Runtime Library Exception) and

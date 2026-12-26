@@ -73,31 +73,54 @@ Unknown until tested: whether the formula is right, whether both bands accept an
 
 # Steam Controller (2026)
 
-Added 2026-12-14. Everything here is **Source** level: read in public code, never run on a real controller by us.
+First written 2026-12-14 from public code; measured on a real controller 2026-12-26 (cable, firmware of 2026-12-09), with
+its own accelerometer and its own answers. **Measured** below means that; **Source** means read elsewhere.
 
 | Source | Used for | License |
 |---|---|---|
-| [SDL](https://github.com/libsdl-org/SDL) `SDL_hidapi_steam_triton.c`, `steam/controller_structs.h`, `usb_ids.h` (main, fetched 2026-12-14) | USB IDs, the ready-made effects | zlib |
-| [TritonLib](https://github.com/Pixel1011/TritonLib) `bed0587` and [SteamHapticsPlayer](https://github.com/Pixel1011/SteamHapticsPlayer) `6aa412b`, by Pixel1011, which credits iczero | Streaming recorded sound, motor numbers | Apache 2.0 |
+| [SDL](https://github.com/libsdl-org/SDL) `SDL_hidapi_steam_triton.c`, `steam/controller_structs.h`, `usb_ids.h` | USB IDs, the ready-made effects | zlib |
+| [TritonLib](https://github.com/Pixel1011/TritonLib) `bed0587`, by Pixel1011, which credits iczero | Streaming recorded sound | Apache 2.0 |
+| [steam-controller-stuff](https://github.com/iczero/steam-controller-stuff) `83c46d7`, by iczero | Motor numbers, sound formats, the controller's answers | MIT |
+| [RenHDrum issue 5](https://github.com/trzz1214/RenHDrum/issues/5), measurements by iafx | Strength against a DualSense, clock drift, switching sound mode off | - |
 
-Facts only; the code in `haptic_vision/steam_controller.py` was written independently. SteamHapticsPlayer's repository
-also holds a copy of Valve's firmware, which we did not open and must never copy.
+Facts only; our code was written independently. Some of these repositories also hold Valve's firmware, which we did not
+open and must never copy.
 
-USB ID `28de:1302` on a cable (`1304` is the wireless puck, `1305` the Steam Machine). Haptics go to the HID interface
-with vendor usage page `0xFF00`, as output reports.
+USB ID `28de:1302` on a cable (`1304` is the wireless puck, `1305` the Steam Machine, `1303` Bluetooth). Haptics go to the
+HID interface with vendor usage page `0xFF00`, as **output** reports. The same numbers as **feature** reports mean other
+things, and `0x86` is a factory reset there. We never send a feature report.
 
 | Report | Content after the ID |
 |---|---|
-| `0x86` streaming mode | operation (1 off, 2 on), motors, format (0 is 16-bit, 8 kHz) |
-| `0x88` stereo sound | bytes used for each side (30), then 31 bytes left and 31 bytes right, 16-bit little endian |
+| `0x82` click | trackpad, 0 end / 1 light / 2 strong, decibels |
+| `0x83` tone | motor, decibels, Hz, milliseconds, wobble Hz, wobble depth (numbers of two bytes, except the last) |
+| `0x84` slide | motor, decibels, milliseconds, from Hz, to Hz |
+| `0x86` sound mode | 1 off / 2 on, motor, format |
+| `0x88` sound for both grips | bytes used for each side, then 31 bytes left and 31 bytes right |
+| `0x89` sound for one motor | bytes used, motor, up to 61 bytes |
 
-Motors: 2 is both trackpads, 5 is both grips (one comment in the source calls 5 "everything"). A player turns both off,
-waits 10 ms, turns both on, then sends 15 samples for each side every 1.875 ms. The puck lacks the bandwidth for this
-format and needs 8-bit mu-law (format 8); we do not support it.
+**The motor numbers differ between reports (measured):**
+- `0x82` to `0x84`: 0 left trackpad, 1 right trackpad, 2 both; `0x83` and `0x84` also 3 left grip, 4 right grip.
+- `0x86`: 0 left grip, 1 right grip, 2 both; 3 left trackpad, 4 right trackpad, 5 both.
+- `0x89`: 0 left grip, 2 both grips, 3 left trackpad, 5 both trackpads, but **4 is the right grip**. Nothing reaches the
+  right trackpad alone.
 
-SDL also lists ready-made clicks, tones with a wobble, sweeps and scripts (`0x81` to `0x85`), which name one side or
-motor each. We do not use them yet. A mono sound report (`0x87`, with a motor number) also exists and might allow four
-different sounds at once. Unknown: that, the real strength and range of each motor, and whether long use is safe.
+**Formats:** 0 to 3 are 16-bit at 8, 4, 2 and 1 kHz, 4 to 7 are 8-bit, 8 to 11 are 8-bit mu-law. The trackpads refuse the
+8 kHz ones (measured). The library sends the grips mu-law at 8 kHz: one report of 31 samples every 3.875 ms.
+
+**Measured:** the grips are strongest near 60 Hz (0.57 g at level 0.3, against 0.16 g at 110 Hz and 0.04 g at 200 Hz). The
+cable takes 1000 reports a second. From sending to moving: sound 43 ms, or 29 ms when the first 40 ms are sent at once;
+tone about 20 ms. A trackpad tone at 170 Hz was felt as clean at -6 and -3 dB, a little rough at 0 dB and bad at +3 dB.
+All of it also works while Steam is running, and from a Windows program under Proton.
+
+**Source (iafx):** about 5 dB less than a DualSense feels the same, from 40 to 500 Hz. Its clock is about 30 millionths
+slow, so an unbroken stream lags 19 ms more every 10 minutes; leaving out one report in 25,000 prevents that. Sound mode
+left on once left somebody's grips silent, even after switching the controller off, until it was switched off by report.
+
+**The right trackpad alone with sound:** send to both and switch motor 3 off after every report. This works (measured and
+felt), but relies on timing nobody promised, so the library does not do it.
+
+Unknown: Bluetooth and the puck, the response above 200 Hz, and whether hours of use are safe.
 
 # PS5 DualSense
 

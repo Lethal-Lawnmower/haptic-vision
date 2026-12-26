@@ -19,6 +19,7 @@
 #include "controls.h"
 #include "library.h"
 #include "pad_output.h"
+#include "steam_pad.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -54,8 +55,18 @@ Engine& Mixer() {
     return *engine;
 }
 
+Choice& Which() {
+    static Choice* choice = new Choice;
+    return *choice;
+}
+
 PadOutput& Pad() {
-    static PadOutput* pad = new PadOutput(Log, &Mixer());
+    static PadOutput* pad = new PadOutput(Log, &Mixer(), &Which());
+    return *pad;
+}
+
+SteamPad& Steam() {
+    static SteamPad* pad = new SteamPad(Log, &Mixer(), &Which());
     return *pad;
 }
 
@@ -155,6 +166,17 @@ int SetTrigger(int which, bool good, const unsigned char* effect) {
     return 1;
 }
 
+// Trackpad commands are not mixed by the engine, so the player's strength and the pause are applied here.
+template <class F>
+int Touch(int which, float strength, float delay, F make) {
+    if (which < HV_LEFT || which > HV_BOTH) return 0;
+    return Safely(0, [&] {
+        if (!Steam().Ready()) return 0;
+        const double loud = Within(strength, 0, 4) * Mixer().Loudness();
+        return loud <= 0 || Mixer().Paused() || Steam().Touch(make(loud), Within(delay, 0, 60)) ? 1 : 0;
+    });
+}
+
 template <class List>
 const typename List::value_type* Named(const List& list, const char* name) {
     if (name)
@@ -166,12 +188,13 @@ const typename List::value_type* Named(const List& list, const char* name) {
 
 }  // namespace
 
-int hv_version(void) { return 300; }
+int hv_version(void) { return 500; }
 
 void hv_start(void) {
     Safely([] {
         if (g_rendering.exchange(false)) Mixer().Close();
         Pad().Start();
+        Steam().Start();
     });
 }
 
@@ -181,13 +204,22 @@ void hv_stop(void) {
         Buttons().Release();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));  // the last few samples fade out
         Pad().Stop();
-        for (int i = 0; i < 45 && Pad().Ready(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        Steam().Stop();
+        for (int i = 0; i < 45 && (Pad().Ready() || Steam().Ready()); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
         std::this_thread::sleep_for(std::chrono::milliseconds(30));  // the volume goes back just after the sound stops
     });
 }
 
 int hv_ready(void) {
-    return Safely(0, [] { return Pad().Ready() ? 1 : 0; });
+    return Safely(0, [] { return Pad().Ready() || Steam().Ready() ? 1 : 0; });
+}
+
+void hv_prefer(int controller) {
+    if (controller == HV_DUALSENSE || controller == HV_STEAM_CONTROLLER) Safely([=] { Which().Prefer(controller); });
+}
+
+int hv_controller(void) {
+    return Safely(0, [] { return Steam().Ready() ? HV_STEAM_CONTROLLER : Pad().Ready() ? HV_DUALSENSE : 0; });
 }
 
 int hv_status(char* text, int size) {
@@ -208,10 +240,20 @@ void hv_end(hv_voice voice, float seconds) { Safely([=] { Mixer().End(voice, sec
 int hv_playing(hv_voice voice) {
     return Safely(0, [=] { return Mixer().Playing(voice) ? 1 : 0; });
 }
-void hv_pause(hv_voice voice, int paused) { Safely([=] { Mixer().Pause(voice, paused != 0); }); }
+void hv_pause(hv_voice voice, int paused) {
+    Safely([=] {
+        Mixer().Pause(voice, paused != 0);
+        if (!voice && paused) Steam().EndTouch();
+    });
+}
 void hv_delay(hv_voice voice, float seconds) { Safely([=] { Mixer().Delay(voice, seconds); }); }
 void hv_hold(int on) { Safely([=] { Mixer().Hold(on != 0); }); }
-void hv_end_all(float seconds) { Safely([=] { Mixer().EndAll(seconds); }); }
+void hv_end_all(float seconds) {
+    Safely([=] {
+        Mixer().EndAll(seconds);
+        Steam().EndTouch();
+    });
+}
 void hv_master(float strength) { Safely([=] { Mixer().Master(strength); }); }
 
 hv_voice hv_tap(float hz, float fade, float strength, float side) {
@@ -289,6 +331,19 @@ hv_voice hv_custom(hv_make make, void* user, float strength, float side) {
     return Safely(0, [=] { return Mixer().PlayCustom(make, user, strength, side); });
 }
 
+int hv_touch_tone(int which, float hz, float seconds, float strength, float delay) {
+    const double pitch = Within(hz, 20, 1000), length = Within(seconds, 0.001, 60);
+    return Touch(which, strength, delay, [=](double loud) { return TouchTone(which, pitch, length, loud); });
+}
+int hv_touch_slide(int which, float from_hz, float to_hz, float seconds, float strength, float delay) {
+    const double from = Within(from_hz, 20, 1000), to = Within(to_hz, 20, 1000), length = Within(seconds, 0.001, 60);
+    return Touch(which, strength, delay, [=](double loud) { return TouchSlide(which, from, to, length, loud); });
+}
+int hv_touch_click(int which, int strong, float strength, float delay) {
+    return Touch(which, strength, delay, [=](double loud) { return TouchClick(which, strong != 0, loud); });
+}
+void hv_touch_end(void) { Safely([] { Steam().EndTouch(); }); }
+
 int hv_trigger_off(int which) {
     const unsigned char off[kTriggerBytes] = {0x05};
     return Safely(0, [&] { return SetTrigger(which, true, off); });
@@ -330,7 +385,7 @@ int hv_render(float* stereo, int frames) {
     if (!stereo || frames <= 0) return 0;
     std::fill(stereo, stereo + 2 * static_cast<size_t>(frames), 0.0f);
     return Safely(0, [=] {
-        if (Pad().Wanted() || Pad().Ready()) return 0;
+        if (Pad().Wanted() || Pad().Ready() || Steam().Wanted() || Steam().Ready()) return 0;
         if (!g_rendering.exchange(true)) Mixer().Open(true);
         Mixer().Render(stereo, frames);
         return 1;
