@@ -44,6 +44,7 @@ class Finder:
         self.config, self.random = config, random
         self.target, self.on_target, self.ready = 0.0, False, True
         self.found, self.next_pulse = 0, 0.0
+        self.placed = 0.0
         self.log = []
         self._shot = gunshot(random)
         self._beat = on_target_beat(config["strength"])
@@ -58,8 +59,30 @@ class Finder:
         self.on_target, self.ready = False, False  # the trigger must be let go before the next shot
         self.placed, self.start_gap, self.crossings = now, self.target - heading, 0
 
+    def step_reports(self, heading: float, reports: list[bytes], now: float):
+        """Treat the CLI batch as sampled at poll completion."""
+        if not reports:
+            return None, None
+        # A partial pull can hide an earlier release or squeeze in the same batch.
+        # During active play keep using only the newest reading, as before.
+        if now < self.placed:
+            for report in reports:
+                self._waiting_pull(max(report[5], report[6]) / 255)
+            return None, None
+        last = reports[-1]
+        return self.step(heading, max(last[5], last[6]) / 255, now)
+
+    def _waiting_pull(self, pull: float) -> None:
+        if pull < REARMS_AT:
+            self.ready = True
+        elif pull > FIRES_AT:
+            self.ready = False
+
     def step(self, heading: float, pull: float, now: float):
         """Returns (haptics to play or None, trigger effect to set or None)."""
+        if now < self.placed:
+            self._waiting_pull(pull)
+            return None, None
         gap = self.target - heading
         half = self.config["width_degrees"] / 2
         was_on = self.on_target
@@ -114,18 +137,15 @@ def run(path=settings.CONFIG) -> None:
         finder.next_pulse = time.monotonic() + 0.8
         while finder.found < config["beacons"]:
             haptics.check()
-            pull = None
-            for report in controls.reports(0.05):
+            reports = controls.reports(0.05)
+            for report in reports:
                 heading.update(report)
-                pull = max(report[5], report[6]) / 255
             now = time.monotonic()
             if now - finder.placed > config["wait_seconds"]:
                 print(f"Stopped waiting. {finder.found} found.")
                 return
-            if pull is None:
-                continue
             before = finder.found
-            effect, lock = finder.step(heading.degrees, pull, now)
+            effect, lock = finder.step_reports(heading.degrees, reports, now)
             if lock is not None:
                 controls.set(lock)
             if effect is not None:

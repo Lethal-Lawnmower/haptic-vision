@@ -365,6 +365,98 @@ class FinderTests(unittest.TestCase):
             now += 0.01
         self.assertEqual(self.finder.found, 5)
 
+    def test_beacon_waits_for_its_scheduled_start(self):
+        for delay in (0.8, 1.1):
+            with self.subTest(delay=delay):
+                self.finder.place(0, delay)
+                self.finder.next_pulse = delay
+                target = self.finder.target
+                effect, lock = self.finder.step(0, 0, 0.1)
+                self.assertIsNone(effect)
+                self.assertIsNone(lock)
+                effect, lock = self.finder.step(target, 1, 0.5)
+                self.assertIsNone(effect)
+                self.assertIsNone(lock)
+                self.assertEqual(self.finder.crossings, 0)
+                self.assertFalse(self.finder.on_target)
+                self.assertFalse(self.finder.ready)
+                effect, lock = self.finder.step(target, 1, delay)
+                self.assertIsNotNone(effect)
+                self.assertEqual(lock, finder.OPEN)
+                self.assertFalse(self.finder.ready)
+                self.finder.step(target, 0, delay + 0.1)
+                self.finder.step(target, 1, delay + 0.2)
+                self.assertAlmostEqual(self.finder.log[-1][1], 0.2)
+                self.assertEqual(self.finder.log[-1][2], 1)
+        self.assertEqual(self.finder.found, 2)
+        self.assertEqual(len(self.finder.log), 2)
+
+    def test_gradual_pull_can_finish_at_the_start(self):
+        for delay in (0.8, 1.1):
+            with self.subTest(delay=delay):
+                self.finder.place(0, delay)
+                self.finder.next_pulse = delay
+                for i, pull in enumerate((38, 39, 76, 140)):
+                    now = delay - 0.04 + i * 0.01
+                    effect, lock = self.finder.step(0, pull / 255, now)
+                    self.assertIsNone(effect)
+                    self.assertIsNone(lock)
+                self.assertTrue(self.finder.ready)
+                _, lock = self.finder.step(self.finder.target, 141 / 255, delay)
+                self.assertEqual(lock, finder.LOCKED)
+                self.assertEqual(self.finder.log[-1][1:], (0, 1))
+        self.assertEqual(self.finder.found, 2)
+
+    def test_pre_start_pull_away_from_target_requires_a_fresh_release(self):
+        self.finder.place(0, 0.8)
+        self.finder.next_pulse = 0.8
+        self.finder.step(0, 0, 0.5)
+        self.finder.step(0, 141 / 255, 0.6)
+        self.finder.step(0, 39 / 255, 0.7)
+        target = self.finder.target
+        _, lock = self.finder.step(target, 1, 0.8)
+        self.assertEqual(lock, finder.OPEN)
+        self.assertFalse(self.finder.log)
+        self.finder.step(target, 38 / 255, 0.9)
+        self.finder.step(target, 141 / 255, 1.0)
+        self.assertEqual(self.finder.found, 1)
+
+    def test_replacing_a_beacon_resets_a_pending_release(self):
+        self.finder.place(0, 0.8)
+        self.finder.step(0, 0, 0.5)
+        self.assertTrue(self.finder.ready)
+        self.finder.place(0, 1.7)
+        self.finder.next_pulse = 1.7
+        target = self.finder.target
+        # No reports until after the replacement starts.
+        _, lock = self.finder.step(target, 1, 1.9)
+        self.assertEqual(lock, finder.OPEN)
+        self.assertFalse(self.finder.log)
+        self.finder.step(target, 0, 2.0)
+        self.finder.step(target, 1, 2.1)
+        self.assertEqual(self.finder.found, 1)
+        self.assertAlmostEqual(self.finder.log[0][1], 0.4)
+        self.assertEqual(self.finder.log[0][2], 1)
+
+    def test_batch_before_start_remembers_last_decisive_trigger_reading(self):
+        released = bytes(7)
+        middle = bytes([0, 0, 0, 0, 0, 76, 0])
+        squeezed = bytes([0, 0, 0, 0, 0, 0, 141])
+        for batch, hits in (([released, middle], 1), ([released, squeezed, middle], 0)):
+            with self.subTest(batch=batch):
+                self.finder.place(0, 0.8)
+                target = self.finder.target
+                before = self.finder.found
+                effect, lock = self.finder.step_reports(target, batch, 0.7)
+                self.assertIsNone(effect)
+                self.assertIsNone(lock)
+                self.assertEqual(self.finder.crossings, 0)
+                effect, lock = self.finder.step_reports(target, [], 0.8)
+                self.assertIsNone(effect)
+                self.assertIsNone(lock)
+                self.finder.step_reports(target, [squeezed], 0.81)
+                self.assertEqual(self.finder.found - before, hits)
+
     def test_pulling_off_target_does_nothing(self):
         self.finder.place(0, 0)
         self.finder.step(0, 0, 0)
